@@ -235,6 +235,38 @@ document.addEventListener('mousemove', (e) => {
     resetIdleTimer();
 });
 
+function updateOrangeLogoEyesFromTouch(touch) {
+    const square = document.querySelector('.frame-31 .orange-square');
+    if (!square) return;
+
+    const rect = square.getBoundingClientRect();
+    const lookX = Math.max(-1.2, Math.min(1.2, (touch.clientX - rect.left - rect.width / 2) / window.innerWidth * 5));
+    const lookY = Math.max(-1.2, Math.min(1.2, (touch.clientY - rect.top - rect.height / 2) / window.innerHeight * 5));
+    square.style.setProperty('--touch-eye-x', `${lookX.toFixed(2)}px`);
+    square.style.setProperty('--touch-eye-y', `${lookY.toFixed(2)}px`);
+}
+
+document.addEventListener('touchstart', (e) => {
+    if (e.touches.length) updateOrangeLogoEyesFromTouch(e.touches[0]);
+}, { passive: true });
+
+document.addEventListener('touchmove', (e) => {
+    if (e.touches.length) updateOrangeLogoEyesFromTouch(e.touches[0]);
+}, { passive: true });
+
+document.addEventListener('touchend', (e) => {
+    if (e.touches.length) {
+        updateOrangeLogoEyesFromTouch(e.touches[0]);
+        return;
+    }
+
+    const square = document.querySelector('.frame-31 .orange-square');
+    if (square) {
+        square.style.setProperty('--touch-eye-x', '0px');
+        square.style.setProperty('--touch-eye-y', '0px');
+    }
+}, { passive: true });
+
 
 
 document.addEventListener('mouseleave', (e) => {
@@ -325,11 +357,18 @@ document.addEventListener('mouseout', (e) => {
     }
 });
 
+window.isHeliumMode = false;
+window.heliumX = 0;
+window.heliumY = 0;
+
 function animate() {
     if (cursor) {
-        
-        let targetX = mouseX;
-        let targetY = mouseY;
+        if (window.isHeliumMode) {
+            window.heliumY += (36 - window.heliumY) * 0.04;
+            window.heliumX += Math.sin(performance.now() * 0.005) * 0.9;
+        }
+        let targetX = window.isHeliumMode ? window.heliumX : mouseX;
+        let targetY = window.isHeliumMode ? window.heliumY : mouseY;
 
         if (!hasStartedMoving || !isMouseActive) {
             const homePos = getHomePosition();
@@ -344,8 +383,8 @@ function animate() {
             targetY += (centerY - mouseY) * 0.18;
         }
 
-        const stiffness = 0.52;
-        const damping = 0.50;
+        const stiffness = 0.78;
+        const damping = 0.40;
         velX = (velX + (targetX - cursorX) * stiffness) * damping;
         velY = (velY + (targetY - cursorY) * stiffness) * damping;
         cursorX += velX;
@@ -583,11 +622,12 @@ function decorateInteractiveTargets() {
     }
 
     const currentPath = window.location.pathname.toLowerCase();
+    const isCaseStudyPage = Boolean(document.querySelector('.case-study'));
     document.querySelectorAll('.nav-bar .nav-tab').forEach(tab => {
         const href = (tab.getAttribute('href') || '').toLowerCase();
         const pageName = href.replace('.html', '');
         tab.classList.remove('active');
-        if (pageName === 'index' && (currentPath === '/' || currentPath.endsWith('/index') || currentPath.endsWith('/index.html'))) {
+        if (pageName === 'index' && (currentPath === '/' || currentPath.endsWith('/index') || currentPath.endsWith('/index.html') || isCaseStudyPage)) {
             tab.classList.add('active');
         } else if (pageName !== 'index' && pageName && currentPath.includes(pageName)) {
             tab.classList.add('active');
@@ -624,34 +664,24 @@ function initOrangeAI() {
     const brandTrigger = document.querySelector('.frame-31');
     if (!topBar || !brandTrigger || document.querySelector('.orange-ai-wrapper')) return;
 
-    brandTrigger.setAttribute('data-message', '; Click or press / to talk to me!');
+    brandTrigger.setAttribute('data-message', '; ask me anything!');
 
-    let badge = brandTrigger.querySelector('.ai-badge');
-    if (!badge) {
-        badge = document.createElement('span');
-        badge.className = 'ai-badge';
-        badge.textContent = ': talk [/]';
-        brandTrigger.appendChild(badge);
-    }
+    const nameEl = brandTrigger.querySelector('.name');
+    if (nameEl) nameEl.textContent = 'Ask Orange';
+
+    
 
     const aiWrapper = document.createElement('div');
     aiWrapper.className = 'orange-ai-wrapper';
     aiWrapper.innerHTML = `
         <div class="orange-ai-box">
             <div class="ai-header-row">
-                <span>: Orange.AI // Sanju's Companion</span>
-                <button class="ai-close-btn" type="button">[ esc to close ]</button>
+                <span>Orange</span>
+                <button class="ai-close-btn" type="button">Esc</button>
             </div>
             <div class="ai-output" aria-live="polite"></div>
             <div class="ai-input-row">
-                <span class="ai-input-prefix">:</span>
-                <input type="text" class="ai-input" placeholder="Ask anything about Sanju's work, stack, or experience..." />
-            </div>
-            <div class="ai-chips">
-                <button type="button" class="ai-chip" data-q="Who is Sanju?">Who is Sanju?</button>
-                <button type="button" class="ai-chip" data-q="Tell me about Velo">Velo App</button>
-                <button type="button" class="ai-chip" data-q="What is your tech stack?">Design & Tech Stack</button>
-                <button type="button" class="ai-chip" data-q="Are you open for internships?">Hire / Contact</button>
+                <input type="text" class="ai-input" placeholder="Ask about Sanju's work, stack, or experience..." />
             </div>
         </div>
     `;
@@ -667,21 +697,19 @@ function initOrangeAI() {
         const isOpen = forceOpen !== undefined ? forceOpen : !aiWrapper.classList.contains('open');
         if (isOpen) {
             aiWrapper.classList.add('open');
-            badge.classList.add('active');
-            badge.textContent = '; listening';
+            brandTrigger.classList.add('chat-open');
             if (!outputEl.textContent) {
-                typeAIMessage(": Hey! I'm Sanju's AI companion. Ask me anything about his work, stack, or click a prompt below!", outputEl);
+                typeAIMessage("Hey, ask me anything about Sanju's projects, stack, or background.", outputEl);
             }
             setTimeout(() => inputEl.focus(), 200);
         } else {
             aiWrapper.classList.remove('open');
-            badge.classList.remove('active');
-            badge.textContent = ': talk [/]';
+            brandTrigger.classList.remove('chat-open');
             inputEl.blur();
         }
     }
 
-const chatHistory = []; // ohara 
+    const chatHistory = [];
 
     async function handleQuery(queryText) {
         pauseRedirect();
@@ -691,7 +719,6 @@ const chatHistory = []; // ohara
         showCursorSpeech('; thinking...', 1200, ';');
         typeAIMessage('; thinking...', outputEl);
 
-        // 1. Try your primary Vercel Gemini API (/api/chat)
         try {
             const res = await fetch('/api/chat', {
                 method: 'POST',
@@ -699,26 +726,21 @@ const chatHistory = []; // ohara
                 body: JSON.stringify({
                     message: cleanQuery,
                     currentPage: window.location.pathname,
-                    history: typeof chatHistory !== 'undefined' ? chatHistory : []
+                    history: chatHistory
                 })
             });
             if (res.ok) {
                 const data = await res.json();
                 if (data.text && !data.text.includes('circuits blinked')) {
-                    if (typeof chatHistory !== 'undefined') {
-                        chatHistory.push({ role: 'user', text: cleanQuery });
-                        chatHistory.push({ role: 'model', text: data.text });
-                    }
+                    chatHistory.push({ role: 'user', text: cleanQuery });
+                    chatHistory.push({ role: 'model', text: data.text });
                     typeAIMessage(data.text, outputEl);
                     if (data.nav) setTimeout(() => navigateToPage(data.nav), 1500);
                     return;
                 }
             }
-        } catch (err) {
-            // /api/chat unavailable (e.g., running on VS Code Live Server)
-        }
+        } catch (err) {}
 
-        // 2. Check instant local math or exact portfolio commands
         const localMatch = getAIReply(cleanQuery);
         if (localMatch) {
             typeAIMessage(localMatch.text, outputEl);
@@ -726,7 +748,6 @@ const chatHistory = []; // ohara
             return;
         }
 
-        // 3. Universal Live AI Fallback (Works on Live Server & answers ANY question fast)
         try {
             const aiRes = await fetch('https://text.pollinations.ai/openai', {
                 method: 'POST',
@@ -767,9 +788,6 @@ const chatHistory = []; // ohara
             e.preventDefault();
             handleQuery(inputEl.value);
         }
-    });
-    aiWrapper.querySelectorAll('.ai-chip').forEach(chip => {
-        chip.addEventListener('click', () => handleQuery(chip.getAttribute('data-q')));
     });
 }
 
@@ -1129,31 +1147,13 @@ function initChoreographedReveals() {
     targets.forEach((el, index) => {
         el.classList.remove('is-visible');
         el.classList.add('reveal-item');
-        const delay = Math.min(index * 55, 330);
+        const delay = Math.min(index * 15, 90);
         el.style.transitionDelay = `${delay}ms`;
         revealObserver.observe(el);
     });
 }
 
-function initLenisSmoothScroll() {
-    if (window.lenisInstance || window.innerWidth <= 768) return;
-    const script = document.createElement('script');
-    script.src = 'https://unpkg.com/lenis@1.1.20/dist/lenis.min.js';
-    script.onload = () => {
-        const lenis = new Lenis({
-            duration: 1.1,
-            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-            smoothWheel: true
-        });
-        window.lenisInstance = lenis;
-        function raf(time) {
-            lenis.raf(time);
-            requestAnimationFrame(raf);
-        }
-        requestAnimationFrame(raf);
-    };
-    document.head.appendChild(script);
-}
+function initLenisSmoothScroll() {}
 
 initChoreographedReveals();
 initLenisSmoothScroll();
@@ -1232,48 +1232,7 @@ document.addEventListener('keydown', (e) => {
 
 initInteractivePolish();
 
-function initOrangePreloader() {
-    if (sessionStorage.getItem('orangePreloaded') === 'true') return;
-    sessionStorage.setItem('orangePreloaded', 'true');
-
-    const loader = document.createElement('div');
-    loader.className = 'orange-preloader';
-    loader.innerHTML = `
-        <div class="preloader-cube" id="preloadCube">
-            <span></span><span></span>
-        </div>
-        <div class="preloader-meta">
-            <span>: Orange.OS</span>
-            <span class="preloader-percent" id="preloadCount">00%</span>
-        </div>
-    `;
-    document.body.appendChild(loader);
-
-    const countEl = document.getElementById('preloadCount');
-    const cubeEl = document.getElementById('preloadCube');
-    let progress = 0;
-
-    setTimeout(() => {
-        if (cubeEl) cubeEl.classList.add('blink');
-        setTimeout(() => cubeEl && cubeEl.classList.remove('blink'), 120);
-    }, 380);
-
-    const counterInterval = setInterval(() => {
-        progress += Math.floor(Math.random() * 24) + 16;
-        if (progress >= 100) {
-            progress = 100;
-            clearInterval(counterInterval);
-            if (countEl) countEl.textContent = '100%';
-            setTimeout(() => {
-                loader.classList.add('preload-done');
-                initChoreographedReveals();
-                setTimeout(() => loader.remove(), 750);
-            }, 180);
-        } else if (countEl) {
-            countEl.textContent = `${String(progress).padStart(2, '0')}%`;
-        }
-    }, 85);
-}
+function initOrangePreloader() {}
 
 function initMagneticElements() {
     if (window.innerWidth <= 768) return;
@@ -1512,6 +1471,16 @@ initMagneticElements();
         body.blueprint-xray img {
             filter: grayscale(100%) contrast(1.1) opacity(0.82) !important;
         }
+            .orange-rig.style-heart .orange-eye {
+    clip-path: polygon(50% 25%, 70% 0%, 100% 20%, 100% 50%, 50% 100%, 0% 50%, 0% 20%, 30% 0%) !important;
+}
+.orange-rig.style-dead .orange-eye {
+    clip-path: polygon(20% 0%, 0% 20%, 30% 50%, 0% 80%, 20% 100%, 50% 70%, 80% 100%, 100% 80%, 70% 50%, 100% 20%, 80% 0%, 50% 30%) !important;
+}
+.orange-rig.style-sunglass .orange-eye {
+    background-color: #18222D !important;
+    border-top: 1px solid #FAF8F5 !important;
+}
     `;
 
     function createSpring(initial, stiffness = 0.19, damping = 0.78) {
@@ -1533,21 +1502,49 @@ initMagneticElements();
         };
     }
 
-    const MOOD_PRESETS = {
-        normal:    { lw: 2.5, lh: 4.2, lrot: 0,   ly: 0,    rw: 2.5, rh: 4.2, rrot: 0,   ry: 0,    blush: false, style: '' },
-        blink:     { lw: 3.6, lh: 0.8, lrot: 0,   ly: 0.2,  rw: 3.6, rh: 0.8, rrot: 0,   ry: 0.2,  blush: false, style: '' },
-        happy:     { lw: 3.8, lh: 3.8, lrot: 45,  ly: 1.0,  rw: 3.8, rh: 3.8, rrot: 45,  ry: 1.0,  blush: true,  style: 'style-arc' },
-        love:      { lw: 4.0, lh: 4.0, lrot: 45,  ly: 0.8,  rw: 4.0, rh: 4.0, rrot: 45,  ry: 0.8,  blush: true,  style: 'style-arc' },
-        curious:   { lw: 3.6, lh: 5.0, lrot: -4,  ly: -0.6, rw: 3.2, rh: 2.0, rrot: 6,   ry: 0.4,  blush: false, style: '' },
-        skeptical: { lw: 3.5, lh: 1.5, lrot: 8,   ly: 0.4,  rw: 3.4, rh: 4.8, rrot: -4,  ry: -0.6, blush: false, style: '' },
-        focus:     { lw: 4.0, lh: 2.0, lrot: 8,   ly: 0.2,  rw: 4.0, rh: 2.0, rrot: -8,  ry: 0.2,  blush: false, style: '' },
-        angry:     { lw: 4.4, lh: 3.2, lrot: 18,  ly: 0.3,  rw: 4.4, rh: 3.2, rrot: -18, ry: 0.3,  blush: false, style: 'style-angry' },
-        shock:     { lw: 4.4, lh: 4.6, lrot: 0,   ly: -0.4, rw: 4.4, rh: 4.6, rrot: 0,   ry: -0.4, blush: false, style: 'style-hollow' },
-        wink:      { lw: 3.8, lh: 1.2, lrot: 8,   ly: 0.3,  rw: 2.8, rh: 4.5, rrot: 0,   ry: -0.3, blush: true,  style: '' },
-        squish:    { lw: 3.6, lh: 3.6, lrot: 45,  ly: 0.2,  rw: 3.6, rh: 3.6, rrot: -45, ry: 0.2,  blush: false, style: 'style-squish' },
-        dizzy:     { lw: 4.0, lh: 1.4, lrot: 38,  ly: -0.4, rw: 4.0, rh: 1.4, rrot: -38, ry: 0.4,  blush: false, style: '' },
-        thinking:  { lw: 3.0, lh: 2.2, lrot: 0,   ly: -1.3, rw: 3.0, rh: 2.2, rrot: 0,   ry: -1.3, blush: false, style: '' },
-        sleep:     { lw: 3.6, lh: 1.0, lrot: 0,   ly: 0.8,  rw: 3.6, rh: 1.0, rrot: 0,   ry: 0.8,  blush: false, style: '' }
+const MOOD_PRESETS = {
+        normal:       { lw: 2.5, lh: 4.2, lrot: 0,   ly: 0,    rw: 2.5, rh: 4.2, rrot: 0,   ry: 0,    blush: false, style: '' },
+        blink:        { lw: 3.6, lh: 0.8, lrot: 0,   ly: 0.2,  rw: 3.6, rh: 0.8, rrot: 0,   ry: 0.2,  blush: false, style: '' },
+        happy:        { lw: 3.8, lh: 3.8, lrot: 45,  ly: 1.0,  rw: 3.8, rh: 3.8, rrot: 45,  ry: 1.0,  blush: true,  style: 'style-arc' },
+        excited:      { lw: 4.8, lh: 4.8, lrot: 0,   ly: -0.2, rw: 4.8, rh: 4.8, rrot: 0,   ry: -0.2, blush: true,  style: 'style-star' },
+        proud:        { lw: 3.8, lh: 3.8, lrot: 45,  ly: 0.8,  rw: 3.8, rh: 3.8, rrot: 45,  ry: 0.8,  blush: false, style: 'style-arc' },
+        love:         { lw: 4.8, lh: 4.8, lrot: 0,   ly: 0,    rw: 4.8, rh: 4.8, rrot: 0,   ry: 0,    blush: true,  style: 'style-heart' },
+        shy:          { lw: 2.4, lh: 3.6, lrot: 0,   ly: 0.8,  rw: 2.4, rh: 3.6, rrot: 0,   ry: 0.8,  blush: true,  style: '' },
+        embarrassed:  { lw: 2.4, lh: 3.2, lrot: -6,  ly: 1.0,  rw: 2.4, rh: 3.2, rrot: 6,   ry: 1.0,  blush: true,  style: '' },
+        sad:          { lw: 2.6, lh: 3.2, lrot: -14, ly: 1.2,  rw: 2.6, rh: 3.2, rrot: 14,  ry: 1.2,  blush: false, style: '' },
+        worried:      { lw: 2.8, lh: 3.4, lrot: -16, ly: 0.8,  rw: 2.8, rh: 3.4, rrot: 16,  ry: 0.8,  blush: false, style: '' },
+        disappointed: { lw: 3.2, lh: 1.8, lrot: -10, ly: 1.4,  rw: 3.2, rh: 1.8, rrot: 10,  ry: 1.4,  blush: false, style: '' },
+        lonely:       { lw: 2.4, lh: 3.4, lrot: -8,  ly: 1.2,  rw: 2.4, rh: 3.4, rrot: 8,   ry: 1.2,  blush: false, style: '' },
+        anxious:      { lw: 2.8, lh: 3.8, lrot: -12, ly: 0.4,  rw: 2.8, rh: 3.8, rrot: 12,  ry: 0.4,  blush: false, style: 'style-hollow' },
+        scared:       { lw: 2.2, lh: 4.6, lrot: 0,   ly: -0.4, rw: 2.2, rh: 4.6, rrot: 0,   ry: -0.4, blush: false, style: 'style-hollow' },
+        surprised:    { lw: 2.8, lh: 5.4, lrot: 0,   ly: -0.6, rw: 2.8, rh: 5.4, rrot: 0,   ry: -0.6, blush: false, style: '' },
+        shock:        { lw: 4.4, lh: 4.6, lrot: 0,   ly: -0.4, rw: 4.4, rh: 4.6, rrot: 0,   ry: -0.4, blush: false, style: 'style-hollow' },
+        confused:     { lw: 2.6, lh: 3.0, lrot: -6,  ly: 0.6,  rw: 2.6, rh: 4.8, rrot: 8,   ry: -0.8, blush: false, style: '' },
+        curious:      { lw: 4.8, lh: 4.8, lrot: 0,   ly: -0.2, rw: 4.8, rh: 4.8, rrot: 0,   ry: -0.2, blush: false, style: 'style-star' },
+        skeptical:    { lw: 3.5, lh: 1.5, lrot: 8,   ly: 0.4,  rw: 3.4, rh: 4.8, rrot: -4,  ry: -0.6, blush: false, style: '' },
+        thinking:     { lw: 3.0, lh: 2.2, lrot: 0,   ly: -1.3, rw: 3.0, rh: 2.2, rrot: 0,   ry: -1.3, blush: false, style: '' },
+        focus:        { lw: 4.0, lh: 2.0, lrot: 8,   ly: 0.2,  rw: 4.0, rh: 2.0, rrot: -8,  ry: 0.2,  blush: false, style: '' },
+        cool:         { lw: 5.2, lh: 2.2, lrot: 0,   ly: -0.2, rw: 5.2, rh: 2.2, rrot: 0,   ry: -0.2, blush: false, style: '' },
+        mischievous:  { lw: 4.0, lh: 3.0, lrot: 22,  ly: 0.4,  rw: 4.0, rh: 3.0, rrot: -22, ry: 0.4,  blush: false, style: 'style-angry' },
+        angry:        { lw: 4.4, lh: 3.2, lrot: 18,  ly: 0.3,  rw: 4.4, rh: 3.2, rrot: -18, ry: 0.3,  blush: false, style: 'style-angry' },
+        annoyed:      { lw: 3.8, lh: 1.4, lrot: 0,   ly: 0.4,  rw: 3.8, rh: 1.4, rrot: 0,   ry: 0.4,  blush: false, style: '' },
+        tired:        { lw: 3.6, lh: 1.2, lrot: -6,  ly: 1.0,  rw: 3.6, rh: 1.2, rrot: 6,   ry: 1.0,  blush: false, style: '' },
+        bored:        { lw: 3.6, lh: 1.3, lrot: 0,   ly: 0.6,  rw: 3.6, rh: 1.3, rrot: 0,   ry: 0.6,  blush: false, style: '' },
+        sick:         { lw: 2.6, lh: 2.4, lrot: -12, ly: 1.0,  rw: 2.6, rh: 2.4, rrot: 12,  ry: 1.0,  blush: true,  style: '' },
+        wink:         { lw: 3.8, lh: 1.2, lrot: 8,   ly: 0.3,  rw: 2.8, rh: 4.5, rrot: 0,   ry: -0.3, blush: true,  style: '' },
+        squish:       { lw: 3.6, lh: 3.6, lrot: 45,  ly: 0.2,  rw: 3.6, rh: 3.6, rrot: -45, ry: 0.2,  blush: false, style: 'style-squish' },
+        dizzy:        { lw: 4.0, lh: 1.4, lrot: 38,  ly: -0.4, rw: 4.0, rh: 1.4, rrot: -38, ry: 0.4,  blush: false, style: '' },
+        sleep:        { lw: 3.6, lh: 1.0, lrot: 0,   ly: 0.8,  rw: 3.6, rh: 1.0, rrot: 0,   ry: 0.8,  blush: false, style: '' },
+        starstruck: { lw: 4.8, lh: 4.8, lrot: 0,   ly: -0.2, rw: 4.8, rh: 4.8, rrot: 0,   ry: -0.2, blush: true,  style: 'style-star' },
+deadpan:    { lw: 4.2, lh: 4.2, lrot: 0,   ly: 0,    rw: 4.2, rh: 4.2, rrot: 0,   ry: 0,    blush: false, style: 'style-dead' },
+shades:     { lw: 5.4, lh: 2.6, lrot: 0,   ly: -0.3, rw: 5.4, rh: 2.6, rrot: 0,   ry: -0.3, blush: false, style: 'style-sunglass' },
+sideeye:    { lw: 3.4, lh: 1.8, lrot: 0,   ly: 0.2,  rw: 3.4, rh: 1.8, rrot: 0,   ry: 0.2,  blush: false, style: '' },
+giggle:     { lw: 3.6, lh: 3.6, lrot: 45,  ly: 0.6,  rw: 3.6, rh: 3.6, rrot: 45,  ry: 0.6,  blush: true,  style: 'style-arc' },
+pleading:   { lw: 4.4, lh: 4.8, lrot: -8,  ly: 0.4,  rw: 4.4, rh: 4.8, rrot: 8,   ry: 0.4,  blush: true,  style: 'style-hollow' },
+smug:       { lw: 3.8, lh: 1.4, lrot: 10,  ly: 0.4,  rw: 3.6, rh: 3.2, rrot: -6,  ry: -0.2, blush: false, style: '' },
+panicked:   { lw: 2.0, lh: 2.0, lrot: 0,   ly: -0.6, rw: 2.0, rh: 2.0, rrot: 0,   ry: -0.6, blush: false, style: 'style-hollow' },
+zen:        { lw: 3.8, lh: 3.8, lrot: -135,ly: -0.4, rw: 3.8, rh: 3.8, rrot: -135,ry: -0.4, blush: true,  style: 'style-arc' },
+hyped:      { lw: 4.6, lh: 3.8, lrot: 45,  ly: 0.2,  rw: 4.6, rh: 3.8, rrot: -45, ry: 0.2,  blush: true,  style: 'style-squish' },
     };
 
     function bootUnifiedOrangeSystem() {
@@ -1625,14 +1622,7 @@ initMagneticElements();
         let isPeekingEdge = false;
         let t = 0;
 
-        function showEmote(char, ms = 1000) {
-            const emote = document.getElementById('orangeEmote');
-            if (!emote) return;
-            emote.textContent = char;
-            emote.classList.add('show');
-            clearTimeout(emoteTimer);
-            emoteTimer = setTimeout(() => emote.classList.remove('show'), ms);
-        }
+        function showEmote() {}
 
         function applyPreset(name) {
             const rig = document.getElementById('orangeRig');
@@ -1675,6 +1665,32 @@ initMagneticElements();
             if (mood === 'angry') return;
             setMood(m || 'normal', dur);
         };
+        
+        function detectMoodFromChat(text) {
+            const t = (text || '').toLowerCase();
+            if (/\b(angry|mad|hate|stupid|ugly|dumb|shut up|wtf)\b/.test(t)) return { m: 'angry', e: '💢' };
+            if (/\b(love|heart|adore|hire|gorgeous|favorite|marry)\b/.test(t)) return { m: 'love', e: '♥' };
+            if (/\b(excited|amazing|awesome|incredible|fire|hype|woah|wow)\b/.test(t)) return { m: 'excited', e: '✦' };
+            if (/\b(cool|3d|blender|webgl|shader|sick|dope|vibe)\b/.test(t)) return { m: 'cool', e: '✦' };
+            if (/\b(secret|easter egg|hack|sneaky|trick|mischievous)\b/.test(t)) return { m: 'mischievous', e: '✦' };
+            if (/\b(shy|blush|cute|thank|thanks|sweet|kind)\b/.test(t)) return { m: 'shy', e: '///' };
+            if (/\b(oops|mistake|embarrassed|awkward|my bad)\b/.test(t)) return { m: 'embarrassed', e: '///' };
+            if (/\b(sad|cry|sorry|miss|heartbroken|depressed)\b/.test(t)) return { m: 'sad', e: '💧' };
+            if (/\b(lonely|alone|nobody|bye|leaving)\b/.test(t)) return { m: 'lonely', e: '💔' };
+            if (/\b(anxious|nervous|stressed|panic|deadline|rushing)\b/.test(t)) return { m: 'anxious', e: '💦' };
+            if (/\b(scared|fear|ghost|spooky|danger|help)\b/.test(t)) return { m: 'scared', e: '!!' };
+            if (/\b(worried|concern|problem|bug|error|broken|fail)\b/.test(t)) return { m: 'worried', e: '..' };
+            if (/\b(annoyed|ugh|stuck|lag|slow|clunky)\b/.test(t)) return { m: 'annoyed', e: '🌀' };
+            if (/\b(bored|boring|meh|whatever|nothing)\b/.test(t)) return { m: 'bored', e: '...' };
+            if (/\b(tired|exhausted|burnout|yawn|long day)\b/.test(t)) return { m: 'tired', e: 'zZ' };
+            if (/\b(sleep|sleepy|night|bed|rest|zzz)\b/.test(t)) return { m: 'sleep', e: 'zZz' };
+            if (/\b(ill|fever|headache|cold|flu)\b/.test(t)) return { m: 'sick', e: '🌡️' };
+            if (/\b(proud|won|built|shipped|accomplished|best)\b/.test(t)) return { m: 'proud', e: '✦' };
+            if (/\b(shocked|omg|no way|unbelievable|wtf|!)\b/.test(t)) return { m: 'surprised', e: '!' };
+            if (/\b(confused|huh|idk|what|why|how|\?)\b/.test(t)) return { m: 'confused', e: '?' };
+            if (/\b(hi|hello|hey|happy|good|great|nice|coffee)\b/.test(t)) return { m: 'happy', e: '✦' };
+            return null;
+        }
 
         function triggerBlink(doubleBlink = false) {
             if (mood === 'sleep' || mood === 'thinking' || mood === 'angry') return;
@@ -1773,19 +1789,37 @@ initMagneticElements();
             }
 
             const curDirX = Math.sign(dx);
-            if (curDirX !== 0 && curDirX !== lastDirX && speed > 3 && speed < 42) {
-                dirChanges++;
-                lastDirX = curDirX;
-                clearTimeout(petDecayTimer);
-                petDecayTimer = setTimeout(() => { dirChanges = 0; }, 750);
-                if (dirChanges >= 4 && mood !== 'love' && mood !== 'angry') {
-                    dirChanges = 0;
+        if (curDirX !== 0 && curDirX !== lastDirX && speed > 3 && speed < 42) {
+            dirChanges++;
+            lastDirX = curDirX;
+            clearTimeout(petDecayTimer);
+            petDecayTimer = setTimeout(() => { dirChanges = 0; window.pettingScore = 0; }, 900);
+
+            if (dirChanges >= 4 && mood !== 'angry' && !window.isHeliumMode) {
+                dirChanges = 0;
+                window.pettingScore = (window.pettingScore || 0) + 1;
+
+                if (window.pettingScore === 1) {
                     setMood('love', 1600, '♥');
                     showCursorSpeech('; purr... that feels nice!', 1500, ';');
-                    sScaleX.impulse(0.22);
-                    sScaleY.impulse(0.22);
+                    sScaleX.impulse(0.22); sScaleY.impulse(0.22);
+                } else if (window.pettingScore === 2) {
+                    setMood('happy', 1600, '✦');
+                    showCursorSpeech('; hehe, I feel light...', 1500, ';');
+                    sScaleX.impulse(0.35); sScaleY.impulse(0.35);
+                    sBobY.impulse(-2.5);
+                } else if (window.pettingScore >= 3) {
+                    window.isHeliumMode = true;
+                    window.heliumX = cursorX || mouseX;
+                    window.heliumY = cursorY || mouseY;
+                    window.pettingScore = 0;
+                    document.body.style.setProperty('cursor', 'crosshair', 'important');
+                    document.documentElement.style.setProperty('cursor', 'crosshair', 'important');
+                    setMood('surprised', 999999, '!');
+                    showCursorSpeech('; woaaah! click to pop me!', 4000, '!');
                 }
             }
+        }
 
             if (speed > 125 && mood !== 'thinking' && mood !== 'speaking' && mood !== 'angry') {
                 setMood('dizzy', 950, '~');
@@ -1864,11 +1898,12 @@ initMagneticElements();
 
             if (tag === 'input' || tag === 'textarea') {
                 const val = (active.value || '').toLowerCase();
-                if (/\b(angry|mad|hate|stupid|bad|ugly|dumb|annoying)\b/.test(val)) {
-                    setMood('angry', 2000, '//');
-                    return;
+                const chatMood = detectMoodFromChat(val);
+                if (chatMood) {
+                    setMood(chatMood.m, 2200, chatMood.e);
+                } else if (mood !== 'angry') {
+                    setMood('focus', 850);
                 }
-                if (mood !== 'angry') setMood('focus', 850);
                 sBobY.impulse(-1.2);
                 const sweep = ((active.value?.length || 0) % 18) / 18 * 4.6 - 2.3;
                 sLookX.target = sweep;
@@ -1959,9 +1994,14 @@ initMagneticElements();
                         sLH.target = 1.8 + Math.random() * 2.6;
                         sRH.target = 1.8 + Math.random() * 2.6;
                         clearTimeout(settleTimer);
-                        settleTimer = setTimeout(() => {
-                            setMood(trimmed.startsWith(':') ? 'focus' : 'happy', 2200, '✦');
-                        }, 140);
+                     settleTimer = setTimeout(() => {
+                         const replyReaction = detectMoodFromChat(trimmed);
+                         if (replyReaction) {
+                             setMood(replyReaction.m, 2800, replyReaction.e);
+                         } else {
+                             setMood(trimmed.startsWith(':') ? 'focus' : 'happy', 2200, '✦');
+                         }
+                     }, 140);
                     }
                 }
             }
@@ -2004,9 +2044,14 @@ initMagneticElements();
                 } else if (mood === 'sleep') {
                     sBobY.target = isChatting ? 0 : Math.sin(t * 0.5) * 0.8;
                     sScaleX.target = 1; sScaleY.target = 1;
+                    } else if (mood === 'giggle') {
+    sBobY.target = Math.abs(Math.sin(t * 9)) * -2.2;
+} else if (mood === 'sideeye') {
+    sLookX.target = 2.8; sLookXR.target = 2.8;
                 } else {
                     sBobY.target = isChatting ? 0 : Math.sin(t * 1.1) * -0.55;
                 }
+                
             }
 
             const sx = sScaleX.step();
@@ -2034,13 +2079,18 @@ initMagneticElements();
             }
 
             if (cachedEyeL && cachedEyeR) {
-                cachedEyeL.style.width = `${lw.toFixed(2)}px`;
-                cachedEyeL.style.height = `${lh.toFixed(2)}px`;
-                cachedEyeL.style.transform = `translate3d(${lx.toFixed(2)}px, ${(ly + lOffsetY).toFixed(2)}px, 0) rotate(${lrot.toFixed(1)}deg)`;
+                const lwStr = `${lw.toFixed(1)}px`;
+                const lhStr = `${lh.toFixed(1)}px`;
+                const rwStr = `${rw.toFixed(1)}px`;
+                const rhStr = `${rh.toFixed(1)}px`;
 
-                cachedEyeR.style.width = `${rw.toFixed(2)}px`;
-                cachedEyeR.style.height = `${rh.toFixed(2)}px`;
-                cachedEyeR.style.transform = `translate3d(${rx.toFixed(2)}px, ${(ry + rOffsetY).toFixed(2)}px, 0) rotate(${rrot.toFixed(1)}deg)`;
+                if (cachedEyeL.style.width !== lwStr) cachedEyeL.style.width = lwStr;
+                if (cachedEyeL.style.height !== lhStr) cachedEyeL.style.height = lhStr;
+                if (cachedEyeR.style.width !== rwStr) cachedEyeR.style.width = rwStr;
+                if (cachedEyeR.style.height !== rhStr) cachedEyeR.style.height = rhStr;
+
+                cachedEyeL.style.transform = `translate3d(${lx.toFixed(1)}px, ${(ly + lOffsetY).toFixed(1)}px, 0) rotate(${lrot.toFixed(1)}deg)`;
+                cachedEyeR.style.transform = `translate3d(${rx.toFixed(1)}px, ${(ry + rOffsetY).toFixed(1)}px, 0) rotate(${rrot.toFixed(1)}deg)`;
             }
 
             requestAnimationFrame(tick);
@@ -2219,38 +2269,7 @@ initMagneticElements();
         });
     }
 
-    function updateHeaderClock() {
-        const topBar = document.querySelector('.frame-3');
-        if (!topBar) return;
-
-        let rightEl = topBar.querySelector('.top-ist-status') || topBar.querySelector('.frame-2') || topBar.querySelector('.roles');
-        if (!rightEl) {
-            rightEl = document.createElement('div');
-            rightEl.className = 'frame-2 top-ist-status roles';
-            topBar.appendChild(rightEl);
-        } else {
-            rightEl.classList.add('top-ist-status', 'roles');
-        }
-
-        rightEl.setAttribute('data-message', '; press [C] or click to copy email');
-
-        if (rightEl.dataset.boundClick !== 'true') {
-            rightEl.dataset.boundClick = 'true';
-            rightEl.addEventListener('click', copySanjuEmail);
-        }
-
-        if (rightEl.dataset.copied === 'true') return;
-
-        const now = new Date().toLocaleTimeString('en-US', {
-            timeZone: 'Asia/Kolkata',
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: true
-        });
-
-        rightEl.innerHTML = `<span class="top-ist-dot"></span><span>IST ${now}</span><span class="desk-only">• Available [C]</span>`;
-    }
-
+    function updateHeaderClock() {}
     document.addEventListener('click', (e) => {
         if (e.target.closest('.resume-link')) {
             sessionStorage.setItem('orange_viewing_resume', 'true');
@@ -2670,29 +2689,7 @@ initMagneticElements();
         const caseContainer = document.querySelector('.case-study');
         if (!caseContainer || document.querySelector('.next-case-architectural')) return;
 
-        let nextData = null;
-        if (path.includes('velo')) {
-            nextData = {
-                href: 'workmate.html',
-                kicker: 'NEXT CASE STUDY // 02 OF 03',
-                title: 'WorkMate: Multilingual Workforce Experience',
-                sub: 'How 1-tap regional language switching & visual checklists cut supervisor calls by 80%.'
-            };
-        } else if (path.includes('workmate')) {
-            nextData = {
-                href: 'esummit.html',
-                kicker: 'NEXT CASE STUDY // 03 OF 03',
-                title: "E-Summit '26: Ideas Beyond Boundaries",
-                sub: 'Designing a high-conversion flagship entrepreneurship platform with 10+ tracks & <30s registration.'
-            };
-        } else if (path.includes('esummit')) {
-            nextData = {
-                href: 'velo.html',
-                kicker: 'NEXT CASE STUDY // 01 OF 03',
-                title: 'Velo: Smart Campus EV Mobility App',
-                sub: 'Sub-15s QR unlock flow, live dock radar, pause-ride mode, and custom Blender 3D branding.'
-            };
-        }
+        
 
         if (!nextData) return;
 
@@ -2715,6 +2712,7 @@ initMagneticElements();
         const path = window.location.pathname.toLowerCase();
         if (!path.includes('sidequest')) return;
 
+        const cards = document.querySelectorAll('.project-card, .grid-col');
         
         cards.forEach((card, idx) => {
             if (card.querySelector('.sq-tech-pill')) return;
@@ -2847,3 +2845,398 @@ initMagneticElements();
     window.addEventListener('popstate', () => setTimeout(bootAllMarvelUpgrades, 120));
     document.addEventListener('click', () => setTimeout(bootAllMarvelUpgrades, 180));
 })();
+
+
+
+
+
+
+
+
+(function forceOrangeEmotions() {
+    function getMood(t) {
+        t = (t || '').toLowerCase();
+        if (/\b(masterpiece|genius|goat|insane|mindblown|10\/10|s-tier)\b/.test(t)) return { m: 'starstruck', e: '★' };
+if (/\b(bruh|rip|404|crashed|dead|skull|nah)\b/.test(t)) return { m: 'deadpan', e: '×' };
+if (/\b(boss|swag|smooth|clean|clutch|pro|chad)\b/.test(t)) return { m: 'shades', e: '✦' };
+if (/\b(sus|suspicious|really\?|cap|doubt|hmm)\b/.test(t)) return { m: 'sideeye', e: '👀' };
+if (/\b(haha|lol|lmao|rofl|funny|joke|hehe)\b/.test(t)) return { m: 'giggle', e: '♪' };
+if (/\b(please|pls|plz|beg|pretty please|hire me)\b/.test(t)) return { m: 'pleading', e: '🥺' };
+if (/\b(easy|ez|obviously|of course|naturally)\b/.test(t)) return { m: 'smug', e: '😏' };
+if (/\b(calm|peace|relax|chill|breathe|zen)\b/.test(t)) return { m: 'zen', e: '~' };
+        if (/\b(angry|mad|hate|stupid|ugly|dumb|shut up|wtf)\b/.test(t)) return { m: 'angry', e: '💢' };
+        if (/\b(love|heart|adore|hire|gorgeous|favorite|marry)\b/.test(t)) return { m: 'love', e: '♥' };
+        if (/\b(excited|amazing|awesome|incredible|fire|hype|woah|wow)\b/.test(t)) return { m: 'excited', e: '✦' };
+        if (/\b(cool|3d|blender|webgl|shader|sick|dope|vibe)\b/.test(t)) return { m: 'cool', e: '✦' };
+        if (/\b(secret|easter egg|hack|sneaky|trick|mischievous)\b/.test(t)) return { m: 'mischievous', e: '✦' };
+        if (/\b(shy|blush|cute|thank|thanks|sweet|kind)\b/.test(t)) return { m: 'shy', e: '///' };
+        if (/\b(oops|mistake|embarrassed|awkward|my bad)\b/.test(t)) return { m: 'embarrassed', e: '///' };
+        if (/\b(sad|cry|sorry|miss|heartbroken|depressed)\b/.test(t)) return { m: 'sad', e: '💧' };
+        if (/\b(lonely|alone|nobody|bye|leaving)\b/.test(t)) return { m: 'lonely', e: '💔' };
+        if (/\b(anxious|nervous|stressed|panic|deadline|rushing)\b/.test(t)) return { m: 'anxious', e: '💦' };
+        if (/\b(scared|fear|ghost|spooky|danger|help)\b/.test(t)) return { m: 'scared', e: '!!' };
+        if (/\b(worried|concern|problem|bug|error|broken|fail)\b/.test(t)) return { m: 'worried', e: '..' };
+        if (/\b(annoyed|ugh|stuck|lag|slow|clunky)\b/.test(t)) return { m: 'annoyed', e: '🌀' };
+        if (/\b(bored|boring|meh|whatever|nothing)\b/.test(t)) return { m: 'bored', e: '...' };
+        if (/\b(tired|exhausted|burnout|yawn|long day)\b/.test(t)) return { m: 'tired', e: 'zZ' };
+        if (/\b(sleep|sleepy|night|bed|rest|zzz)\b/.test(t)) return { m: 'sleep', e: 'zZz' };
+        if (/\b(ill|fever|headache|cold|flu)\b/.test(t)) return { m: 'sick', e: '🌡️' };
+        if (/\b(proud|won|built|shipped|accomplished|best)\b/.test(t)) return { m: 'proud', e: '✦' };
+        if (/\b(shocked|omg|no way|unbelievable|wtf|!)\b/.test(t)) return { m: 'shock', e: '!' };
+        if (/\b(confused|huh|idk|what|why|how|\?)\b/.test(t)) return { m: 'confused', e: '?' };
+        if (/\b(hi|hello|hey|happy|good|great|nice|coffee)\b/.test(t)) return { m: 'happy', e: '✦' };
+        return null;
+    }
+
+    // 1. Instantly react as the user types letters into the chat box
+    document.addEventListener('input', (e) => {
+        if (e.target.matches('.ai-input, #noteMessage')) {
+            const match = getMood(e.target.value);
+            if (match && typeof window.setOrangeExpression === 'function') {
+                window.setOrangeExpression(match.m, 2200, match.e);
+            }
+        }
+    });
+
+    // 2. Instantly react to whatever Orange replies with
+    const chatObserver = new MutationObserver(() => {
+        const out = document.querySelector('.ai-output');
+        if (out && out.textContent) {
+            const match = getMood(out.textContent);
+            if (match && typeof window.setOrangeExpression === 'function') {
+                window.setOrangeExpression(match.m, 2800, match.e);
+            }
+        }
+    });
+
+    // Hook it up securely after the page builds the chat box
+    setTimeout(() => {
+        const out = document.querySelector('.ai-output');
+        if (out) chatObserver.observe(out, { childList: true, subtree: true, characterData: true });
+    }, 1500);
+})();
+
+
+
+
+
+
+
+
+
+(function initAddressBarStage() {
+    let isInUrlBar = false;
+    let urlScrollTimer = null;
+    let lastUrlUpdate = 0;
+    let baseTitle = document.title;
+
+    function isProjectPage() {
+        const p = window.location.pathname.toLowerCase();
+        return p.includes('velo') || p.includes('workmate') || p.includes('esummit');
+    }
+
+    function getCleanUrl() {
+        return window.location.pathname + window.location.search;
+    }
+
+    function getScrollProgress() {
+        const docH = Math.max(
+            document.body.scrollHeight,
+            document.documentElement.scrollHeight
+        ) - window.innerHeight;
+        if (docH <= 0) return 0;
+        return Math.min(100, Math.max(0, Math.round((window.scrollY / docH) * 100)));
+    }
+
+    function buildUrlBarStage(pct) {
+        const totalSlots = 8;
+        const filled = Math.round((pct / 100) * totalSlots);
+        const bar = '━'.repeat(filled) + '─'.repeat(totalSlots - filled);
+
+        let face = '[▪▪]';
+        let status = 'READING';
+
+        if (pct >= 98) {
+            face = '[ˆˆ]✦';
+            status = 'COMPLETE';
+        } else if (pct > 65) {
+            face = '[▪▪]✦';
+            status = 'DEEP_DIVE';
+        } else if (pct < 12) {
+            face = '[°°]';
+            status = 'INTRO';
+        }
+
+        return `#${face}─${bar}─${pct}%─${status}`;
+    }
+
+    function enterAddressBar() {
+        if (!isProjectPage()) return;
+
+        const pct = getScrollProgress();
+        const now = performance.now();
+        if (now - lastUrlUpdate < 65) return;
+        lastUrlUpdate = now;
+
+        if (!isInUrlBar) {
+            isInUrlBar = true;
+            baseTitle = document.title.replace(/^\[.*?\]\s*/, '');
+        }
+
+        const stageHash = buildUrlBarStage(pct);
+        try {
+            window.history.replaceState(window.history.state, '', getCleanUrl() + stageHash);
+            document.title = `[▪▪] ${pct}% // ${baseTitle}`;
+        } catch (e) {}
+    }
+
+    function exitAddressBar() {
+        if (!isInUrlBar) return;
+        isInUrlBar = false;
+
+        try {
+            window.history.replaceState(window.history.state, '', getCleanUrl());
+            document.title = baseTitle;
+        } catch (e) {}
+    }
+
+    window.addEventListener('scroll', () => {
+        if (!isProjectPage()) {
+            if (isInUrlBar) exitAddressBar();
+            return;
+        }
+        if (window.scrollY > 100) {
+            enterAddressBar();
+            clearTimeout(urlScrollTimer);
+            urlScrollTimer = setTimeout(() => {
+                if (isInUrlBar && window.scrollY <= 100) exitAddressBar();
+            }, 1200);
+        } else if (isInUrlBar) {
+            exitAddressBar();
+        }
+    }, { passive: true });
+
+    window.addEventListener('popstate', () => {
+        if (isInUrlBar) exitAddressBar();
+        baseTitle = document.title.replace(/^\[.*?\]\s*/, '');
+    });
+
+    document.addEventListener('click', () => {
+        setTimeout(() => {
+            if (!isProjectPage() && isInUrlBar) exitAddressBar();
+        }, 150);
+    });
+})();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(function initOrangeTactileAudio() {
+    let ctx = null;
+    let noiseBuffer = null;
+    let isMuted = localStorage.getItem('orange_audio_muted') === 'true';
+    let prevAudioX = null;
+    let prevAudioY = null;
+    let lastSwishTime = 0;
+    let lastAiTextLen = 0;
+
+    function getAudioCtx() {
+        if (isMuted) return null;
+        if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+                // Force hardware minimum latency buffer
+                ctx = new AudioCtx({ latencyHint: 'interactive' });
+                const bufSize = Math.floor(ctx.sampleRate * 0.18);
+                noiseBuffer = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+                const data = noiseBuffer.getChannelData(0);
+                for (let i = 0; i < bufSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * 0.9;
+                }
+            }
+        }
+        if (ctx && ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+        }
+        return (ctx && ctx.state === 'running') ? ctx : null;
+    }
+
+    // Unlock & pre-warm audio hardware immediately on first interaction
+    ['pointerdown', 'pointermove', 'keydown'].forEach(evt => {
+        window.addEventListener(evt, () => getAudioCtx(), { once: true, passive: true });
+    });
+
+    // 1. Instant 0ms Paper Friction Swish (Zero attack ramp delay)
+    function playPaperSwish(speed) {
+        const c = getAudioCtx();
+        if (!c || !noiseBuffer) return;
+        const now = c.currentTime;
+
+        const src = c.createBufferSource();
+        src.buffer = noiseBuffer;
+
+        const filter = c.createBiquadFilter();
+        filter.type = 'bandpass';
+        const startFreq = Math.min(2800, 1000 + speed * 10);
+        filter.frequency.setValueAtTime(startFreq, now);
+        filter.frequency.exponentialRampToValueAtTime(600, now + 0.055);
+        filter.Q.setValueAtTime(2.2, now);
+
+        const gain = c.createGain();
+        const peakVol = Math.min(0.06, 0.015 + (speed / 220) * 0.045);
+        // Instant attack at `now` (0ms ramp delay)
+        gain.gain.setValueAtTime(peakVol, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(c.destination);
+
+        src.start(now);
+        src.stop(now + 0.065);
+    }
+
+    // 2. Instant 0ms Tactile Click Pop (pointerdown fires faster than mousedown)
+    function playClickPop(isDown = true) {
+        const c = getAudioCtx();
+        if (!c) return;
+        const now = c.currentTime;
+
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+
+        osc.type = 'triangle';
+        if (isDown) {
+            osc.frequency.setValueAtTime(280, now);
+            osc.frequency.exponentialRampToValueAtTime(540, now + 0.032);
+            gain.gain.setValueAtTime(0.055, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.036);
+            osc.connect(gain);
+            gain.connect(c.destination);
+            osc.start(now);
+            osc.stop(now + 0.038);
+        } else {
+            osc.frequency.setValueAtTime(560, now);
+            osc.frequency.exponentialRampToValueAtTime(680, now + 0.02);
+            gain.gain.setValueAtTime(0.022, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
+            osc.connect(gain);
+            gain.connect(c.destination);
+            osc.start(now);
+            osc.stop(now + 0.024);
+        }
+    }
+
+    // 3. Instant 0ms Paper Rustle for keystrokes & AI output
+    function playTinyRustle() {
+        const c = getAudioCtx();
+        if (!c || !noiseBuffer) return;
+        const now = c.currentTime;
+
+        const src = c.createBufferSource();
+        src.buffer = noiseBuffer;
+
+        const filter = c.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1700 + (Math.random() * 350), now);
+        filter.Q.setValueAtTime(3.2, now);
+
+        const gain = c.createGain();
+        gain.gain.setValueAtTime(0.018, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(c.destination);
+        src.start(now);
+        src.stop(now + 0.02);
+    }
+
+   
+
+    window.addEventListener('pointerdown', () => playClickPop(true), { passive: true });
+    window.addEventListener('pointerup', () => playClickPop(false), { passive: true });
+
+    document.addEventListener('keydown', (e) => {
+        const active = document.activeElement;
+        const isInput = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA');
+
+        if (isInput) {
+            playTinyRustle();
+            return;
+        }
+
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key.toLowerCase() === 'm') {
+            isMuted = !isMuted;
+            localStorage.setItem('orange_audio_muted', String(isMuted));
+            if (!isMuted) playClickPop(true);
+            if (typeof window.showCursorSpeech === 'function') {
+                window.showCursorSpeech(isMuted ? ': sound effects [M] MUTED' : '; sound effects [M] ON ♪', 1800, isMuted ? ':' : ';');
+            }
+        }
+    });
+
+    const aiSoundObserver = new MutationObserver(() => {
+        const out = document.querySelector('.ai-output');
+        if (!out) return;
+        const len = (out.textContent || '').length;
+        if (len > lastAiTextLen && len % 3 === 0) {
+            playTinyRustle();
+        }
+        lastAiTextLen = len;
+    });
+
+    setTimeout(() => {
+        const out = document.querySelector('.ai-output');
+        if (out) aiSoundObserver.observe(out, { childList: true, subtree: true, characterData: true });
+    }, 1000);
+})();
+
+
+
+window.addEventListener('pointerdown', (e) => {
+    if (!window.isHeliumMode) return;
+
+    const cursorEl = document.querySelector('.custom-cursor');
+    let ox = window.heliumX;
+    let oy = window.heliumY;
+
+    if (cursorEl) {
+        const rect = cursorEl.getBoundingClientRect();
+        if (rect.width > 0) {
+            ox = rect.left + rect.width / 2;
+            oy = rect.top + rect.height / 2;
+        }
+    }
+
+    const dist = Math.hypot(e.clientX - ox, e.clientY - oy);
+
+    if (dist < 140 || e.clientY < 120) {
+        e.stopPropagation();
+        window.isHeliumMode = false;
+        window.pettingScore = 0;
+        document.body.style.removeProperty('cursor');
+        document.documentElement.style.removeProperty('cursor');
+
+        if (typeof window.setOrangeExpression === 'function') {
+            window.setOrangeExpression('dizzy', 2500, '@');
+        }
+        if (typeof window.showCursorSpeech === 'function') {
+            window.showCursorSpeech('; POP! oof, my head.', 2200, '@');
+        }
+    }
+}, true);
+
+
+
