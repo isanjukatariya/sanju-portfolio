@@ -21,6 +21,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://sanju-portfolio-notes-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin>
     <link rel="stylesheet" href="style.css">
+    
 </head>
 <body>
     <div class="custom-cursor">
@@ -33,28 +34,26 @@
         <div class="frame-3">
             <div class="frame-31" data-message="; Click or press / to talk to me!">
                 <div class="orange-square"></div>
-                <span class="name">Sanju Singh</span>
+                <span class="name">Ask Orange</span>
             </div>
-            
+
+            <nav class="nav-bar">
+                <a href="index.html" class="nav-tab active">Work</a>
+                <a href="sidequest.html" class="nav-tab">Side Quest</a>
+                <a href="notes.html" class="nav-tab">Notes</a>
+                <a href="about.html" class="nav-tab">About</a>
+            </nav>
         </div>
 
-        <header class="heading" data-message=": Crafted with caffeine & care">
-            <h1>I make digital experiences that feel right from the first tap.</h1>
-            <h2>Usually powered by good coffee, curious conversations, and fictional worlds.</h2>
+        <header class="heading">
+            <h1>Product designer who also builds <3</h1>
         </header>
-
-        <nav class="nav-bar">
-            <a href="index.html" class="nav-tab active">Work</a>
-            <a href="sidequest.html" class="nav-tab">Side Quest</a>
-            <a href="notes.html" class="nav-tab">Notes</a>
-            <a href="about.html" class="nav-tab">About</a>
-        </nav>
 
         <section class="body-content">
             <div class="left-column">
                 <div class="project-card">
                     <a href="velo.html">
-                        <img src="images/velo.png" fetchpriority="high" decoding="async" data-message=": Campus EV rides & 3D branding" alt="Velo Campus Mobility App" class="card-image velo-image">
+                        <img src="images/velo.png" decoding="async" data-message=": Campus mobility made easy" alt="Velo Campus Mobility App" class="card-image velo-image">
                     </a>
                     <div class="card-text">
                         <div class="card-header">
@@ -63,13 +62,13 @@
                             </a>
                             <span class="date">Fall 2026</span>
                         </div>
-                        <p>A campus mobility platform that lets students discover, rent, and ride EV cycles and scooters with easy booking, secure payments, and real-time ride tracking.</p>
+                        <p>Making campus mobility easier with seamless EV rentals, secure bookings, and real-time tracking.</p>
                     </div>
                 </div>
 
                 <div class="project-card">
                     <a href="esummit.html">
-                        <img src="images/esummit.png" loading="lazy" decoding="async" data-message=": iConnect Club flagship event" alt="E-Summit 26" class="card-image workmate-image">
+                        <img src="images/esummit.png" loading="lazy" decoding="async" data-message=": Ideas beyond boundaries" alt="E-Summit '26 Website" class="card-image esummit-image">
                     </a>
                     <div class="card-text">
                         <div class="card-header">
@@ -78,37 +77,62 @@
                             </a>
                             <span class="date">Fall 2026</span>
                         </div>
-                        <p>A modern event website designed for E-Summit '26, bringing together startup culture, innovation, and entrepreneurship through an engaging digital experience.</p>
+                        <p>Bringing startup ideas to life through a bold digital experience celebrating innovation and entrepreneurship.</p>
                     </div>
                 </div>
             </div>
 
             <div class="right-column">
                 <div class="project-card">
+                    <a href="dormi.html">
+                        <img src="images/dormi.png" decoding="async" data-message=": Finding a safe stay near campus" alt="Dormi PG and Hostel Finder" class="card-image esummit-image">
+                    </a>
+                    <div class="card-text">
+                        <div class="card-header">
+                            <a href="dormi.html" style="text-decoration: none; color: inherit;">
+                                <h3>Dormi: PG &amp; Hostel Finder</h3>
+                            </a>
+                            <span class="date">Summer 2026</span>
+                        </div>
+                        <p>A student-first PG and hostel finder with verified photos, campus walking distances, and side-by-side stay comparisons.</p>
+                    </div>
+                </div>
+
+                <div class="project-card">
                     <a href="workmate.html">
-                        <img src="images/workmate.png" loading="lazy" decoding="async" data-message=": Bridging the language gap" alt="Work Mate App" class="card-image workmate-image">
+                        <img src="images/workmate.png" loading="lazy" decoding="async" data-message=": Bridging the language gap" alt="WorkMate App" class="card-image velo-image">
                     </a>
                     <div class="card-text">
                         <div class="card-header">
                             <a href="workmate.html" style="text-decoration: none; color: inherit;">
-                                <h3>WorkMate: A Multilingual Workforce Experience</h3>
+                                <h3>WorkMate: A Multilingual Workforce App</h3>
                             </a>
                             <span class="date">Summer 2026</span>
                         </div>
-                        <p>A multilingual workforce management app that helps workers access job-related information, manage daily tasks, and communicate easily in their preferred language.</p>
+                        <p>A multilingual workforce app that helps frontline workers check daily tasks, shifts, and pay in their own language.</p>
                     </div>
                 </div>
             </div>
         </section>
+        
     </main>
+
+    <section class="footer-game" aria-label="Orange slingshot mini-game">
+        <div class="footer-game-bar">
+            <span class="footer-game-hint">Pull Orange to knock the stack</span>
+            <button type="button" class="footer-game-reset" id="resetGameBtn">Reset</button>
+        </div>
+        <canvas id="slingshotCanvas"></canvas>
+    </section>
 
     <footer class="footer" data-message="; don't be shy, say hello...">
         <a href="mailto:isanjukatariya@gmail.com" class="footer-link">isanjukatariya@gmail.com</a>
-        <a href="https://www.instagram.com/isanjukatariya" class="footer-link" target="_blank" rel="noopener">Instagram</a>
         <a href="https://www.linkedin.com/in/isanjusingh/" class="footer-link" target="_blank" rel="noopener">LinkedIn</a>
-        <a href="https://www.behance.net/sanjukatariya" class="footer-link" target="_blank" rel="noopener">Behance</a>
         <a href="https://x.com/isanjukatariya" class="footer-link" target="_blank" rel="noopener">X</a>
     </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+    <script src="slingshot.js"></script>
 
     <script src="script.js"></script>
 </body>
