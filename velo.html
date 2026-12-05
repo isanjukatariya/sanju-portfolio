@@ -20,23 +20,31 @@
 
     <main class="main-frame">
         <div class="frame-3">
-            <div class="frame-31" data-message="; Click or press / to talk to me!">
+            <div class="frame-31" data-message="; ask me anything!">
                 <div class="orange-square"></div>
-                <span class="name">Sanju Singh</span>
+                <span class="name">Ask Orange</span>
             </div>
-            
+
+            <nav class="nav-bar">
+                <a href="index.html" class="nav-tab active">Work</a>
+                <a href="sidequest.html" class="nav-tab">Side Quest</a>
+                <a href="notes.html" class="nav-tab">Notes</a>
+                <a href="about.html" class="nav-tab">About</a>
+            </nav>
         </div>
 
         <section class="case-study">
-           
-            <a href="index.html" class="back-link">
-                <svg class="back-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="19" y1="12" x2="5" y2="12"></line>
-                    <polyline points="12 19 5 12 12 5"></polyline>
-                </svg>
-                Back / <span class="dark-text">Velo: Campus Mobility App</span>
-            </a>
-
+            <div class="cs-top">
+                <a href="index.html" class="back-link">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    Back to Work
+                </a>
+                <h1 class="cs-title">Velo: Campus Mobility App</h1>
+                <p class="cs-subtitle">A seed-funded EV cycle and scooter sharing app built with my team to replace long campus walks and paper-register rentals.</p>
+            </div>
 
             <img src="images/veloproject1.png" alt="Velo Campus Mobility App" class="cs-image" fetchpriority="high">
 
@@ -51,7 +59,7 @@
                 </div>
                 <div class="meta-item">
                     <span class="meta-label">Tools</span>
-                    <span class="meta-value">Figma, Photoshop</span>
+                    <span class="meta-value">Figma, Blender 3D, Photoshop</span>
                 </div>
                 <div class="meta-item">
                     <span class="meta-label">Deliverables</span>
@@ -59,106 +67,104 @@
                 </div>
             </div>
 
-            <div class="cs-text-section">
-                <span class="cs-eyebrow">: 01 // Overview</span>
-                <h3>Making campus commutes effortless from the first tap.</h3>
+            <div class="cs-section">
+                <span class="cs-label">Overview</span>
+                <h2>Getting across campus without the wait.</h2>
                 <p>
-                    Walking across a sprawling university campus between hostels, lecture blocks, and labs takes 15–20 minutes each way. Velo is a student-first EV cycle and scooter rental app built to replace long walks and manual key-based rentals with instant QR unlocking, real-time dock radar, and student-friendly micro-tariffs.
+                    Velo lets students check which bikes are charged at nearby hostel stands, unlock one with a quick QR scan, and pay per minute via UPI. I designed the mobile app, the component library, and the 3D vehicle visuals used across the product.
                 </p>
             </div>
 
-            <div class="cs-split-grid">
+            <div class="cs-facts">
+                <div class="cs-fact">
+                    <span class="cs-fact-num">2.5+ km</span>
+                    <span class="cs-fact-label">Average daily walk between university hostels and lecture blocks.</span>
+                </div>
+                <div class="cs-fact">
+                    <span class="cs-fact-num">&lt; 15 sec</span>
+                    <span class="cs-fact-label">Target flow from opening the app to unlocking a cycle via QR scan.</span>
+                </div>
+                <div class="cs-fact">
+                    <span class="cs-fact-num">92%</span>
+                    <span class="cs-fact-label">Students who wanted upfront per-minute pricing before starting a ride.</span>
+                </div>
+            </div>
+
+            <div class="cs-split">
                 <div class="cs-col">
-                    <span class="cs-eyebrow">: The Problem</span>
-                    <h4>Manual logs &amp; unpredictable availability</h4>
+                    <span class="cs-label">Problem</span>
+                    <h3>Manual registers and dead batteries</h3>
                     <p>
-                        Students frequently run late between morning lectures because campus transit is either unavailable or relies on physical keys, paper registers, and guesswork around whether a cycle is actually parked at a stand.
+                        Existing campus rentals depend on physical keys, handwritten logs, and guesswork—students walk down to a stand before an 8 AM class only to find every cycle either taken or out of charge.
                     </p>
                 </div>
                 <div class="cs-col">
-                    <span class="cs-eyebrow">: The Solution</span>
-                    <h4>Live dock telemetry &amp; 1-tap QR unlock</h4>
+                    <span class="cs-label">Solution</span>
+                    <h3>Live dock radar and 1-tap QR unlock</h3>
                     <p>
-                        A real-time campus map showing exact EV counts and battery range at every hub, paired with instant QR/NFC unlocking, a temporary "Pause Ride" lock for quick stops, and automated UPI student billing.
+                        A live campus map showing bike counts and battery range at every dock, paired with a one-handed QR scanner, a "Pause Ride" lock for quick stops, and instant UPI checkout.
                     </p>
                 </div>
             </div>
 
-            <div class="cs-text-section" style="margin-bottom: 24px;">
-                <span class="cs-eyebrow">: 02 // Research &amp; Insights</span>
-                <h3>Understanding how students actually move on campus.</h3>
+            <div class="cs-section">
+                <span class="cs-label">Walkthrough</span>
+                <h2>How the flow comes together.</h2>
+            </div>
+
+            <div class="cs-visual-grid">
+                <figure class="cs-visual-item">
+                    <img src="images/velo1.png" alt="Fast Student Onboarding" loading="lazy" class="cs-image">
+                    <figcaption>
+                        <strong>Student verification</strong>
+                        <span>Quick phone and university ID sign-in with no document uploads.</span>
+                    </figcaption>
+                </figure>
+                <figure class="cs-visual-item">
+                    <img src="images/Velo2.png" alt="Live Dock Radar" loading="lazy" class="cs-image">
+                    <figcaption>
+                        <strong>Live dock radar</strong>
+                        <span>See exact battery percentage and remaining range before walking downstairs.</span>
+                    </figcaption>
+                </figure>
+            </div>
+
+            <div class="cs-visual-full">
+                <img src="images/velo5.png" alt="QR Unlock and Live Ride Telemetry" loading="lazy" class="cs-image">
+                <div class="cs-visual-caption">
+                    <strong>QR unlock &amp; ride view</strong>
+                    <span>One-handed QR scan, live speed and duration, emergency SOS, and a quick "Pause Ride" lock for coffee or lab stops.</span>
+                </div>
+            </div>
+
+            <div class="cs-visual-grid">
+                <figure class="cs-visual-item">
+                    <img src="images/velo3.png" alt="Transparent Student Billing" loading="lazy" class="cs-image">
+                    <figcaption>
+                        <strong>Clear fare &amp; UPI checkout</strong>
+                        <span>Itemized post-ride summary with student passes (Campus10) and no hidden charges.</span>
+                    </figcaption>
+                </figure>
+                <figure class="cs-visual-item">
+                    <img src="images/velo4.png" alt="Design System and Components" loading="lazy" class="cs-image">
+                    <figcaption>
+                        <strong>Outdoor-ready design system</strong>
+                        <span>High-contrast green (#19B35A) and slate tokens chosen to stay readable in direct sunlight.</span>
+                    </figcaption>
+                </figure>
+            </div>
+
+            <div class="cs-section">
+                <span class="cs-label">Takeaway</span>
+                <h2>Designing for real-world edge cases.</h2>
                 <p>
-                    Through conversations with hostel residents and day scholars during peak 8:45 AM lecture rushes, three core patterns shaped the product architecture:
-                </p>
-            </div>
-
-            <div class="cs-stats-row">
-                <div class="cs-stat-item">
-                    <span class="cs-stat-num">2.5+ km</span>
-                    <span class="cs-stat-label">Average daily walking distance between hostels and academic blocks.</span>
-                </div>
-                <div class="cs-stat-item">
-                    <span class="cs-stat-num">&lt; 15 sec</span>
-                    <span class="cs-stat-label">Target time from opening the app to unlocking a ride via QR scan.</span>
-                </div>
-                <div class="cs-stat-item">
-                    <span class="cs-stat-num">92%</span>
-                    <span class="cs-stat-label">Preferred upfront per-minute fare transparency and student promo passes.</span>
-                </div>
-            </div>
-
-            <div class="cs-text-section">
-                <span class="cs-eyebrow">: 03 // Core Experience</span>
-                <h3>Designed for one-handed use while rushing to class.</h3>
-                <div class="cs-feature-grid">
-                    <div class="cs-feature-row">
-                        <strong>01. Dock Radar &amp; Range Check</strong>
-                        <span>Students can check exact battery percentage and estimated kilometer range before walking to a parking zone.</span>
-                    </div>
-                    <div class="cs-feature-row">
-                        <strong>02. Live Ride Telemetry &amp; Pause</strong>
-                        <span>High-contrast ride screen tracking duration, speed, and distance with a one-tap "Pause" mode for quick stops.</span>
-                    </div>
-                    <div class="cs-feature-row">
-                        <strong>03. Night Safety &amp; SOS</strong>
-                        <span>Dedicated emergency SOS trigger and geofenced speed alerts for safe late-evening library and lab returns.</span>
-                    </div>
-                    <div class="cs-feature-row">
-                        <strong>04. Student Fare Breakdown</strong>
-                        <span>Clear post-ride receipt itemizing base fare, ride time, and campus discount codes (Campus10) with zero hidden fees.</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="cs-text-section" style="margin-bottom: 12px;">
-                <span class="cs-eyebrow">: 04 // Visual Presentation</span>
-                <h3>Full Case Study Board (Personas, Flows, UI &amp; Design System)</h3>
-                <p>Scroll through the full presentation below, click the button to expand the entire board inline, or click the image for full-screen inspection.</p>
-            </div>
-
-            <div class="cs-deck-wrapper">
-                <div class="cs-deck-header">
-                    <span>: VELO // FULL DESIGN PRESENTATION</span>
-                    <button type="button" class="cs-deck-toggle" onclick="const b=this.closest('.cs-deck-wrapper').querySelector('.cs-deck-body'); const open=b.classList.toggle('expanded'); this.textContent = open ? '[ collapse board ↑ ]' : '[ expand full board ↓ ]';">
-                        [ expand full board ↓ ]
-                    </button>
-                </div>
-                <div class="cs-deck-body">
-                    <img src="images/velo-behance-full.png" alt="Velo Full Behance Presentation" loading="lazy" class="cs-image">
-                </div>
-            </div>
-
-            <div class="cs-text-section">
-                <span class="cs-eyebrow">: 05 // Takeaway</span>
-                <h3>Designing across hardware and screen</h3>
-                <p>
-                    Building Velo pushed me to think beyond happy-path screens—accounting for low-battery states mid-ride, GPS drift near hostel buildings, and high-glare outdoor legibility. Combining custom 3D bike renders with a strict typographic grid helped unify the physical hardware and digital product into one language.
+                    Working on a hardware-linked product forced me to think past ideal screens—handling low-battery alerts mid-ride, patchy GPS near hostels, and screen glare outdoors inside one consistent system.
                 </p>
             </div>
         </section>
 
         <div class="explore-more">
-            <h3>Explore Other Projects</h3>
+            <h3>More work</h3>
             <div class="explore-grid">
                 <div class="project-card">
                     <a href="esummit.html" class="image-frame">
@@ -171,7 +177,7 @@
                             </a>
                             <span class="date">Fall 2026</span>
                         </div>
-                        <p>A modern event website designed for E-Summit '26, bringing together startup culture, innovation, and entrepreneurship.</p>
+                        <p>Website and visual identity for iConnect's annual entrepreneurship summit.</p>
                     </div>
                 </div>
 
@@ -182,11 +188,11 @@
                     <div class="card-text">
                         <div class="card-header">
                             <a href="workmate.html" style="text-decoration: none;">
-                                <h3>WorkMate App</h3>
+                                <h3>WorkMate: Multilingual App</h3>
                             </a>
-                            <span class="date">Fall 2026</span>
+                            <span class="date">Summer 2026</span>
                         </div>
-                        <p>A collaborative workspace app designed to streamline communication and project management for teams.</p>
+                        <p>A multilingual workforce app that helps frontline workers check daily tasks, shifts, and pay in their own language.</p>
                     </div>
                 </div>
             </div>
@@ -195,9 +201,7 @@
 
     <footer class="footer" data-message="; don't be shy, say hello...">
         <a href="mailto:isanjukatariya@gmail.com" class="footer-link">isanjukatariya@gmail.com</a>
-        <a href="https://www.instagram.com/isanjukatariya" class="footer-link" target="_blank" rel="noopener">Instagram</a>
         <a href="https://www.linkedin.com/in/isanjusingh/" class="footer-link" target="_blank" rel="noopener">LinkedIn</a>
-        <a href="https://www.behance.net/sanjukatariya" class="footer-link" target="_blank" rel="noopener">Behance</a>
         <a href="https://x.com/isanjukatariya" class="footer-link" target="_blank" rel="noopener">X</a>
     </footer>
 
