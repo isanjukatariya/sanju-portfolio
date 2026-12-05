@@ -43,10 +43,20 @@ Only if the user asks to open/visit a page, put ONE tag at the very end: [NAV:in
   }
   contents.push({ role: 'user', parts: [{ text: String(message || 'Hello') }] });
 
-  const models = ['gemini-2.0-flash', 'gemini-2.5-flash'];
+  const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+  let lastError = 'Unknown error';
 
   for (const model of models) {
     try {
+      const generationConfig = {
+        maxOutputTokens: 200,
+        temperature: 0.7
+      };
+
+      if (model.startsWith('gemini-2.5')) {
+        generationConfig.thinkingConfig = { thinkingBudget: 0 };
+      }
+
       const response = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
         {
@@ -55,20 +65,20 @@ Only if the user asks to open/visit a page, put ONE tag at the very end: [NAV:in
           body: JSON.stringify({
             system_instruction: { parts: [{ text: systemPrompt }] },
             contents,
-            generationConfig: {
-             maxOutputTokens: 200,
-             temperature: 0.7,
-             thinkingConfig: { thinkingBudget: 0 }
-}
+            generationConfig
           })
         }
       );
 
-      if (!response.ok) continue;
-
       const data = await response.json();
+
+      if (!response.ok) {
+        lastError = `${model} (${response.status}): ${data?.error?.message || 'Request failed'}`;
+        console.error(lastError);
+        continue;
+      }
+
       const parts = data?.candidates?.[0]?.content?.parts || [];
-      // Skip internal 'thought' parts and grab the actual text output
       const answerPart = parts.find((p) => typeof p.text === 'string' && !p.thought) || parts[parts.length - 1];
       const rawReply = answerPart?.text?.trim();
 
@@ -92,9 +102,10 @@ Only if the user asks to open/visit a page, put ONE tag at the very end: [NAV:in
 
       return res.status(200).json({ text: cleanReply, nav: navTarget });
     } catch (err) {
-      // Try next model in fallback list
+      lastError = `${model}: ${err.message}`;
+      console.error(lastError);
     }
   }
 
-  return res.status(500).json({ error: 'All models failed' });
+  return res.status(500).json({ error: 'All models failed', details: lastError });
 }
