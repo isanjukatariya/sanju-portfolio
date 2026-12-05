@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WorkMate: A Multilingual Workforce Experience | Sanju Singh</title>
+    <title>WorkMate: Multilingual Workforce App | Sanju Singh</title>
     <link rel="icon" type="image/png" href="images/favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,149 +20,155 @@
 
     <main class="main-frame">
         <div class="frame-3">
-            <div class="frame-31" data-message="; Click or press / to talk to me!">
+            <div class="frame-31" data-message="; ask me anything!">
                 <div class="orange-square"></div>
-                <span class="name">Sanju Singh</span>
+                <span class="name">Ask Orange</span>
             </div>
-            
+
+            <nav class="nav-bar">
+                <a href="index.html" class="nav-tab active">Work</a>
+                <a href="sidequest.html" class="nav-tab">Side Quest</a>
+                <a href="notes.html" class="nav-tab">Notes</a>
+                <a href="about.html" class="nav-tab">About</a>
+            </nav>
         </div>
 
         <section class="case-study">
-            <a href="index.html" class="back-link">
-                <svg class="back-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="19" y1="12" x2="5" y2="12"></line>
-                    <polyline points="12 19 5 12 12 5"></polyline>
-                </svg>
-                Back / <span class="dark-text">WorkMate: A Multilingual Workforce Experience</span>
-            </a>
+            <div class="cs-top">
+                <a href="index.html" class="back-link">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    Back to Work
+                </a>
+                <h1 class="cs-title">WorkMate</h1>
+                <p class="cs-subtitle">A multilingual workforce app built so frontline workers can check daily tasks, shifts, and pay in their own regional language.</p>
+            </div>
 
-
-            <img src="images/workmateproject1.png" alt="WorkMate App" class="cs-image" fetchpriority="high">
+            <img src="images/workmateproject1.png" alt="WorkMate App Hero" class="cs-image" fetchpriority="high">
 
             <div class="cs-metadata">
                 <div class="meta-item">
                     <span class="meta-label">Role</span>
-                    <span class="meta-value">UI/UX &amp; Product Designer</span>
+                    <span class="meta-value">UX Research &amp; Design</span>
                 </div>
                 <div class="meta-item">
                     <span class="meta-label">Timeline</span>
-                    <span class="meta-value">June - July 2026</span>
+                    <span class="meta-value">Summer 2026</span>
                 </div>
                 <div class="meta-item">
                     <span class="meta-label">Tools</span>
-                    <span class="meta-value">FigmaMake, Claude, Gemini</span>
+                    <span class="meta-value">Figma Make, Gemini, Claude</span>
                 </div>
                 <div class="meta-item">
-                    <span class="meta-label">Platform</span>
-                    <span class="meta-value">iOS &amp; Android Mobile App</span>
+                    <span class="meta-label">Deliverables</span>
+                    <span class="meta-value">Mobile App, Design System</span>
                 </div>
             </div>
 
-            <div class="cs-text-section">
-                <span class="cs-eyebrow">: 01 // Overview</span>
-                <h3>Bridging the language gap in workforce management.</h3>
+            <div class="cs-section">
+                <span class="cs-label">Overview</span>
+                <h2>Removing the language barrier from daily work.</h2>
                 <p>
-                    For distributed teams and blue-collar workforces, software often creates friction rather than solving it. Complex interfaces and language barriers prevent workers from efficiently tracking shifts, understanding daily tasks, and communicating with management. WorkMate is a multilingual workforce management app designed to make job-related information instantly accessible in the user's preferred language.
+                    WorkMate helps frontline teams check job instructions, track shifts, and verify wages without relying on English-only portals or constantly calling a supervisor for translation.
                 </p>
             </div>
 
-            <div class="cs-split-grid">
+            <div class="cs-facts">
+                <div class="cs-fact">
+                    <span class="cs-fact-num">-80%</span>
+                    <span class="cs-fact-label">Fewer routine clarification calls to supervisors.</span>
+                </div>
+                <div class="cs-fact">
+                    <span class="cs-fact-num">6+ languages</span>
+                    <span class="cs-fact-label">Regional languages supported with 1-tap switching from launch.</span>
+                </div>
+                <div class="cs-fact">
+                    <span class="cs-fact-num">Icon-first</span>
+                    <span class="cs-fact-label">Visual checklists designed for varying reading and tech comfort levels.</span>
+                </div>
+            </div>
+
+            <div class="cs-split">
                 <div class="cs-col">
-                    <span class="cs-eyebrow">: The Problem</span>
-                    <h4>Communication silos &amp; inaccessible tools</h4>
+                    <span class="cs-label">Problem</span>
+                    <h3>Text-heavy, English-first portals</h3>
                     <p>
-                        Existing workforce tools are heavily text-dependent and default to English, leading to missed shifts, misunderstood task requirements, and a high dependency on supervisors for basic schedule clarifications.
+                        Most workforce tools assume fluent English and comfort with dense dashboards. On the ground, that leads to missed tasks, confusion around payroll, and supervisors spending half their day explaining basic instructions.
                     </p>
                 </div>
                 <div class="cs-col">
-                    <span class="cs-eyebrow">: The Solution</span>
-                    <h4>A localized, highly visual task interface</h4>
+                    <span class="cs-label">Solution</span>
+                    <h3>1-tap localization and visual checklists</h3>
                     <p>
-                        A mobile-first dashboard that prioritizes native language toggles, icon-driven task management, simplified shift tracking, and integrated multilingual communication channels to keep every worker aligned.
+                        A simple mobile interface that lets workers pick their native language on the first screen, follow icon-led daily checklists, and read clear shift and wage breakdowns on their own.
                     </p>
                 </div>
             </div>
 
-            <div class="cs-text-section" style="margin-bottom: 24px;">
-                <span class="cs-eyebrow">: 02 // Research &amp; Insights</span>
-                <h3>Designing for accessibility and diverse literacies.</h3>
+            <div class="cs-section">
+                <span class="cs-label">Walkthrough</span>
+                <h2>Key screens and components.</h2>
+            </div>
+
+            <div class="cs-visual-grid">
+                <figure class="cs-visual-item">
+                    <img src="images/workmate-onboarding1.png" alt="Language Selection Screen" loading="lazy" class="cs-image">
+                    <figcaption>
+                        <strong>Language-first onboarding</strong>
+                        <span>Workers pick their regional language at launch, updating the entire app immediately.</span>
+                    </figcaption>
+                </figure>
+                <figure class="cs-visual-item">
+                    <img src="images/workmate-onboarding2.png" alt="Visual Task Dashboard" loading="lazy" class="cs-image">
+                    <figcaption>
+                        <strong>Icon-driven daily dashboard</strong>
+                        <span>Minimal text, large tap targets, and recognizable icons guide users through each shift.</span>
+                    </figcaption>
+                </figure>
+            </div>
+
+            <div class="cs-visual-full">
+                <img src="images/workmate-onboarding3.png" alt="WorkMate Core Components" loading="lazy" class="cs-image">
+                <div class="cs-visual-caption">
+                    <strong>Core components</strong>
+                    <span>Reusable cards, status badges, and action rows used across the app.</span>
+                </div>
+            </div>
+
+            <div class="cs-visual-grid">
+                <figure class="cs-visual-item">
+                    <img src="images/workmate-onboarding4.png" alt="Transparent Payroll" loading="lazy" class="cs-image">
+                    <figcaption>
+                        <strong>Clear payroll &amp; shifts</strong>
+                        <span>Simple cards for upcoming shifts and earned wages so workers don't have to chase HR for answers.</span>
+                    </figcaption>
+                </figure>
+                <figure class="cs-visual-item">
+                    <img src="images/workmate-onboarding5.png" alt="WorkMate Design System" loading="lazy" class="cs-image">
+                    <figcaption>
+                        <strong>Accessible design system</strong>
+                        <span>AA-compliant contrast, large readable type, and generous spacing built for everyday phones.</span>
+                    </figcaption>
+                </figure>
+            </div>
+
+            <div class="cs-section">
+                <span class="cs-label">Takeaway</span>
+                <h2>Clarity over cleverness.</h2>
                 <p>
-                    Through studying the daily routines of facility management and on-ground workforces, the UI needed to shift away from dense text lists toward clear, glanceable visual indicators.
-                </p>
-            </div>
-
-            <div class="cs-stats-row">
-                <div class="cs-stat-item">
-                    <span class="cs-stat-num">80%</span>
-                    <span class="cs-stat-label">Reduction in task-related clarification calls to supervisors after introducing localized views.</span>
-                </div>
-                <div class="cs-stat-item">
-                    <span class="cs-stat-num">3+</span>
-                    <span class="cs-stat-label">Primary regional languages supported instantly via the main navigation toggle.</span>
-                </div>
-                <div class="cs-stat-item">
-                    <span class="cs-stat-num">1-Tap</span>
-                    <span class="cs-stat-label">Action needed to clock in, view daily checklists, or request shift changes.</span>
-                </div>
-            </div>
-
-            <div class="cs-text-section">
-                <span class="cs-eyebrow">: 03 // Core Experience</span>
-                <h3>Empowering workers through inclusive design.</h3>
-                <div class="cs-feature-grid">
-                    <div class="cs-feature-row">
-                        <strong>01. Instant Language Localization</strong>
-                        <span>Global language toggle accessible directly from the home screen, instantly translating tasks, schedules, and company announcements.</span>
-                    </div>
-                    <div class="cs-feature-row">
-                        <strong>02. Visual Task Checklists</strong>
-                        <span>Heavy reliance on universal iconography, color-coded urgency states, and progress bars rather than dense text descriptions.</span>
-                    </div>
-                    <div class="cs-feature-row">
-                        <strong>03. Simplified Shift Management</strong>
-                        <span>Clear calendar interfaces for upcoming shifts, easy clock-in/out buttons, and transparent payload tracking.</span>
-                    </div>
-                    <div class="cs-feature-row">
-                        <strong>04. Direct Team Communication</strong>
-                        <span>Built-in messaging that supports voice notes and automated translation to bridge the gap between workers and management.</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="cs-text-section" style="margin-bottom: 12px;">
-                <span class="cs-eyebrow">: 04 // Visual Presentation</span>
-                <h3>Full Interface &amp; Interaction Showcase</h3>
-                <p>Review the complete WorkMate application flow below, expand the board inline, or click the image to view the high-fidelity screens in detail.</p>
-            </div>
-
-            <div class="cs-deck-wrapper">
-                <div class="cs-deck-header">
-                    <span>: WORKMATE // FULL APP DESIGN SHOWCASE</span>
-                    <button type="button" class="cs-deck-toggle" onclick="const b=this.closest('.cs-deck-wrapper').querySelector('.cs-deck-body'); const open=b.classList.toggle('expanded'); this.textContent = open ? '[ collapse board ↑ ]' : '[ expand full board ↓ ]';">
-                        [ expand full board ↓ ]
-                    </button>
-                </div>
-                <div class="cs-deck-body">
-                    <!-- Point this to your full WorkMate presentation image if you export one -->
-                    <img src="images/workmate-behance-full.png" alt="WorkMate App Full Design Presentation" loading="lazy" class="cs-image">
-                </div>
-            </div>
-
-            <div class="cs-text-section">
-                <span class="cs-eyebrow">: 05 // Takeaway</span>
-                <h3>Accessibility is the ultimate feature</h3>
-                <p>
-                    WorkMate reinforced that good UI isn't just about aesthetics; it's about breaking down barriers. Designing for users who might not be tech-savvy or native English speakers meant stripping away decorative clutter and focusing purely on high-contrast, inclusive, and intuitive digital tools.
+                    WorkMate was a good reminder that the best interface is usually the quietest one. Stripping away extra labels and visual noise mattered way more than clever layouts when designing for people who just need to check their shift and get on with their day.
                 </p>
             </div>
         </section>
 
         <div class="explore-more">
-            <h3>Explore Other Projects</h3>
+            <h3>More work</h3>
             <div class="explore-grid">
                 <div class="project-card">
                     <a href="velo.html" class="image-frame">
-                        <img src="images/velo.png" loading="lazy" decoding="async" alt="Velo Campus Mobility App" class="card-image">
+                        <img src="images/velo.png" loading="lazy" decoding="async" alt="Velo App" class="card-image">
                     </a>
                     <div class="card-text">
                         <div class="card-header">
@@ -171,7 +177,7 @@
                             </a>
                             <span class="date">Fall 2026</span>
                         </div>
-                        <p>A campus mobility platform that lets students discover, rent, and ride EV cycles and scooters with easy booking, secure payments, and real-time ride tracking.</p>
+                        <p>A seed-funded campus EV cycle and scooter rental app with live dock status, QR unlocking, and UPI checkout.</p>
                     </div>
                 </div>
 
@@ -186,7 +192,7 @@
                             </a>
                             <span class="date">Fall 2026</span>
                         </div>
-                        <p>A modern event website designed for E-Summit '26, bringing together startup culture, innovation, and entrepreneurship.</p>
+                        <p>Website and visual identity for iConnect's annual entrepreneurship summit.</p>
                     </div>
                 </div>
             </div>
@@ -195,9 +201,7 @@
 
     <footer class="footer" data-message="; don't be shy, say hello...">
         <a href="mailto:isanjukatariya@gmail.com" class="footer-link">isanjukatariya@gmail.com</a>
-        <a href="https://www.instagram.com/isanjukatariya" class="footer-link" target="_blank" rel="noopener">Instagram</a>
         <a href="https://www.linkedin.com/in/isanjusingh/" class="footer-link" target="_blank" rel="noopener">LinkedIn</a>
-        <a href="https://www.behance.net/sanjukatariya" class="footer-link" target="_blank" rel="noopener">Behance</a>
         <a href="https://x.com/isanjukatariya" class="footer-link" target="_blank" rel="noopener">X</a>
     </footer>
 
