@@ -3,9 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>404 — Page Not Found | Sanju Singh</title>
+    <title>404 — Lost in the Grid | Sanju Singh</title>
+    <meta name="theme-color" content="#DC5C2C">
     <link rel="icon" type="image/png" href="images/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="orange/orange.css">
 </head>
 <body>
     <div class="custom-cursor">
@@ -15,57 +20,75 @@
     </div>
 
     <main class="main-frame">
-        <div class="frame-3">
-            <div class="frame-31" data-message="Click or press / to talk to Orange">
-                <div class="orange-square"></div>
-                <span class="name">Ask Orange</span>
+        <header class="top-header">
+            <div class="hero-left">
+                <h1 class="hero-title" data-message="; 404 — nothing rendered here!">
+                    <span class="hero-line-1"><span class="my-name">Error 404</span> — Orange lost</span><br>the coordinates &lt;/3
+                </h1>
+
+                <nav class="nav-bar nav-inline" aria-label="Main navigation">
+                    <a href="index.html" class="nav-tab">Work</a>
+                    <a href="sidequest.html" class="nav-tab">Playground</a>
+                    <a href="notes.html" class="nav-tab">Notes</a>
+                    <a href="about.html" class="nav-tab">About</a>
+                    <div class="frame-31" data-message="; Click or press / to talk to me!">
+                        <div class="orange-square"></div>
+                        <span class="name">Ask Orange</span>
+                    </div>
+                </nav>
             </div>
 
-            <nav class="nav-bar">
-                <a href="index.html" class="nav-tab">Work</a>
-                <a href="sidequest.html" class="nav-tab">Side Quest</a>
-                <a href="notes.html" class="nav-tab">Notes</a>
-                <a href="about.html" class="nav-tab">About</a>
-            </nav>
-        </div>
+            <aside class="exp-right" aria-label="Experience">
+                <div class="exp-col">
+                    <p class="exp-label">Currently</p>
+                    <ul class="exp-list">
+                        <li><strong>looking for internships</strong></li>
+                    </ul>
+                </div>
 
-        <header class="heading">
-            <h1>Page not found</h1>
-            <h2>Looks like Orange lost the coordinates.</h2>
+                <div class="exp-col">
+                    <p class="exp-label">Previously</p>
+                    <ul class="exp-list">
+                        <li>UI/UX Intern @ <strong>ReBuild</strong></li>
+                        <li>Web Intern @ <strong>Assanj</strong></li>
+                    </ul>
+                </div>
+            </aside>
         </header>
 
-        <section class="lost-card">
+        <section class="lost-card" data-message="; click below to teleport back!">
             <div class="lost-header-tag">
-                <span>Error 404</span>
+                <span>: ERROR 404 // ORANGE.AI DIAGNOSTIC</span>
             </div>
 
             <div class="lost-stage">
-                <div class="lost-orange-avatar" data-message="where are we?">
+                <div class="lost-orange-avatar" data-message="; @ _ @ where are we?!">
                     <span class="eye-l"></span>
                     <span class="eye-r"></span>
                 </div>
                 <div class="lost-dialogue">
-                    <p>This page doesn't exist or was moved somewhere else.</p>
-                    <span id="redirectStatus">Heading back to Work in <strong id="countdownNum">8</strong>s</span>
+                    <p>; "I checked every div and shader, but this URL is completely empty."</p>
+                    <span id="redirectStatus">Teleporting you back to Sanju's work in <strong id="countdownNum" style="color: var(--accent);">8</strong>s...</span>
                 </div>
             </div>
 
             <div class="lost-actions">
-                <a href="index.html" class="btn-home-orange">Back to Work</a>
-                <a href="notes.html" class="btn-secondary-outline">Visit Notes</a>
-                <button type="button" class="btn-secondary-outline" id="askOrange404Btn">Ask Orange</button>
+                <a href="index.html" class="btn-home-orange" data-message=": Back to safety!">← Back to Work</a>
+                <a href="notes.html" class="btn-secondary-outline" data-message="; Leave a doodle!">Visit Notes Wall</a>
+                <button type="button" class="btn-secondary-outline" id="askOrange404Btn" data-message="; Ask Orange where to go" onclick="pauseRedirect(); document.querySelector('.frame-31')?.click();">Ask Orange [/]</button>
             </div>
         </section>
     </main>
 
-    <footer class="footer">
+    <footer class="footer" data-message="; don't be shy, say hello...">
         <a href="mailto:isanjukatariya@gmail.com" class="footer-link">isanjukatariya@gmail.com</a>
-        <a href="https://www.instagram.com/isanjukatariya" class="footer-link" target="_blank" rel="noopener">Instagram</a>
         <a href="https://www.linkedin.com/in/isanjusingh/" class="footer-link" target="_blank" rel="noopener">LinkedIn</a>
-        <a href="https://www.behance.net/sanjukatariya" class="footer-link" target="_blank" rel="noopener">Behance</a>
         <a href="https://x.com/isanjukatariya" class="footer-link" target="_blank" rel="noopener">X</a>
     </footer>
 
-    <script src="script.js"></script>
+    <script src="orange/orange-core.js" defer></script>
+    <script src="orange/orange-roam.js" defer></script>
+    <script src="orange/orange-chat.js" defer></script>
+    <script src="script.js" defer></script>
 </body>
 </html>
