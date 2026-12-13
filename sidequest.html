@@ -3,13 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Side Quest | Sanju Singh</title>
+    <title>Playground | Sanju Singh</title>
+    <meta name="theme-color" content="#DC5C2C">
     <link rel="icon" type="image/png" href="images/favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&display=swap" rel="stylesheet">
-    <link rel="preconnect" href="https://sanju-portfolio-notes-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="orange/orange.css">
 </head>
 <body>
     <div class="custom-cursor">
@@ -19,115 +20,128 @@
     </div>
 
     <main class="main-frame">
-        <div class="frame-3">
-            <div class="frame-31" data-message="; ask me anything!">
-                <div class="orange-square"></div>
-                <span class="name">Ask Orange</span>
+        <header class="top-header">
+            <div class="hero-left">
+                <h1 class="hero-title">
+                    <span class="hero-line-1"><span class="my-name">Sanju Singh</span> is a product designer</span><br>who makes UX feel effortless &lt;3
+                </h1>
+
+                <nav class="nav-bar nav-inline" aria-label="Main navigation">
+                    <a href="index.html" class="nav-tab">Work</a>
+                    <a href="sidequest.html" class="nav-tab active">Playground</a>
+                    <a href="notes.html" class="nav-tab">Notes</a>
+                    <a href="about.html" class="nav-tab">About</a>
+                    <div class="frame-31" data-message="; Click or press / to talk to me!">
+                        <div class="orange-square"></div>
+                        <span class="name">Ask Orange</span>
+                    </div>
+                </nav>
             </div>
 
-            <nav class="nav-bar">
-                <a href="index.html" class="nav-tab">Work</a>
-                <a href="sidequest.html" class="nav-tab active">Side Quest</a>
-                <a href="notes.html" class="nav-tab">Notes</a>
-                <a href="about.html" class="nav-tab">About</a>
-            </nav>
-        </div>
-
-        <section class="body-content">
-            <div class="left-column">
-                <div class="project-card">
-                    <a href="https://akatsukiflag.vercel.app/" class="image-frame" data-message="Rendered with chakra" target="_blank" rel="noopener">
-                        <img src="images/akatsuki.png" loading="lazy" decoding="async" alt="Akatsuki Cloud" class="card-image akatsuki-image">
-                    </a>
-                    <div class="card-text">
-                        <div class="card-header">
-                            <a href="https://akatsukiflag.vercel.app/" target="_blank" rel="noopener" style="text-decoration: none;">
-                                <h3>Akatsuki WebGL Render</h3>
-                            </a>
-                            <span class="date">recently</span>
-                        </div>
-                        <p>Interactive Three.js and WebGL rendering concepts centered on the Akatsuki emblem.</p>
-                    </div>
+            <aside class="exp-right" aria-label="Experience">
+                <div class="exp-col">
+                    <p class="exp-label">Currently</p>
+                    <ul class="exp-list">
+                        <li><strong>looking for internships</strong></li>
+                    </ul>
                 </div>
 
-                <div class="project-card">
-                    <a href="https://gallery-phi-plum.vercel.app/" class="image-frame" target="_blank" rel="noopener">
-                        <img src="images/anime.png" loading="lazy" decoding="async" alt="Anime Archive" class="card-image desktop-image">
-                    </a>
-                    <div class="card-text">
-                        <div class="card-header">
-                            <a href="https://gallery-phi-plum.vercel.app/" target="_blank" rel="noopener" style="text-decoration: none;">
-                                <h3>Archive Gallery</h3>
-                            </a>
-                            <span class="date">recently</span>
-                        </div>
-                        <p>My Anime watchlist.</p>
-                    </div>
+                <div class="exp-col">
+                    <p class="exp-label">Previously</p>
+                    <ul class="exp-list">
+                        <li>UI/UX Intern @ <strong>ReBuild</strong></li>
+                        <li>Web Intern @ <strong>Assanj</strong></li>
+                    </ul>
                 </div>
+            </aside>
+        </header>
 
-                <div class="project-card">
-                    <a href="https://www.behance.net/gallery/245378075/Konark26-Project" class="image-frame" target="_blank" rel="noopener">
-                        <img src="images/konark.png" loading="lazy" decoding="async" alt="Konark Experience" class="card-image konark-image">
-                    </a>
-                    <div class="card-text">
-                        <div class="card-header">
-                            <a href="https://www.behance.net/gallery/245378075/Konark26-Project" target="_blank" rel="noopener" style="text-decoration: none;">
-                                <h3>Making Konark look like an experience.</h3>
-                            </a>
-                            <span class="date">a while ago</span>
-                        </div>
-                        <p>A collection of event graphics and visual creatives designed for Konark.</p>
+        <section class="body-content playground-grid">
+            <article class="project-card" data-message=": Rendered with chakra">
+                <a href="https://akatsukiflag.vercel.app/" class="image-frame" target="_blank" rel="noopener">
+                    <img src="images/akatsuki.png" loading="lazy" decoding="async" alt="Akatsuki Cloud" class="card-image akatsuki-image">
+                </a>
+                <div class="card-text">
+                    <div class="card-header">
+                        <a href="https://akatsukiflag.vercel.app/" target="_blank" rel="noopener">
+                            <h3>Akatsuki WebGL Render</h3>
+                        </a>
+                        <span class="date">a while ago</span>
                     </div>
                 </div>
-            </div>
+            </article>
 
-            <div class="right-column">
-                <div class="project-card">
-                    <a href="https://pixelflow-tau.vercel.app/" class="image-frame" target="_blank" rel="noopener">
-                        <img src="images/pixelwave.png" loading="lazy" decoding="async" alt="Just going with the flow" class="card-image pixelwave-image">
-                    </a>
-                    <div class="card-text">
-                        <div class="card-header">
-                            <a href="https://pixelflow-tau.vercel.app/" target="_blank" rel="noopener" style="text-decoration: none;">
-                                <h3>Just going with the flow</h3>
-                            </a>
-                            <span class="date">recently</span>
-                        </div>
-                        <p>A little ship, a flowing river, and some code doing its thing. Just a fun experiment in bringing the web to life.</p>
+            <article class="project-card" data-message="; A tiny ship riding pixel waves">
+                <a href="https://pixelflow-tau.vercel.app/" class="image-frame" target="_blank" rel="noopener">
+                    <img src="images/pixelwave.png" loading="lazy" decoding="async" alt="Just going with the flow" class="card-image pixelwave-image">
+                </a>
+                <div class="card-text">
+                    <div class="card-header">
+                        <a href="https://pixelflow-tau.vercel.app/" target="_blank" rel="noopener">
+                            <h3>Just going with the flow</h3>
+                        </a>
+                        <span class="date">a while ago</span>
                     </div>
                 </div>
+            </article>
 
-                <div class="project-card">
-                    <a href="https://trainwindow.vercel.app/" class="image-frame" target="_blank" rel="noopener">
-                        <img src="images/window.png" loading="lazy" decoding="async" alt="Transit Window" class="card-image window-image">
-                    </a>
-                    <div class="card-text">
-                        <div class="card-header">
-                            <a href="https://trainwindow.vercel.app/" target="_blank" rel="noopener" style="text-decoration: none;">
-                                <h3>A little window to somewhere else.</h3>
-                            </a>
-                            <span class="date">recently</span>
-                        </div>
-                        <p>A cinematic train-window scene brought to life with shaders.</p>
+            <article class="project-card" data-message="; My anime watchlist">
+                <a href="https://gallery-phi-plum.vercel.app/" class="image-frame" target="_blank" rel="noopener">
+                    <img src="images/anime.png" loading="lazy" decoding="async" alt="Anime Archive" class="card-image desktop-image">
+                </a>
+                <div class="card-text">
+                    <div class="card-header">
+                        <a href="https://gallery-phi-plum.vercel.app/" target="_blank" rel="noopener">
+                            <h3>Archive Gallery</h3>
+                        </a>
+                        <span class="date">a while ago</span>
                     </div>
                 </div>
+            </article>
 
-                <div class="project-card">
-                    <a href="https://departuretrain.vercel.app/" class="image-frame" target="_blank" rel="noopener">
-                        <img src="images/departure.png" loading="lazy" decoding="async" alt="Transit Window" class="card-image window-image">
-                    </a>
-                    <div class="card-text">
-                        <div class="card-header">
-                            <a href="https://departuretrain.vercel.app/" target="_blank" rel="noopener" style="text-decoration: none;">
-                                <h3>A little window to somewhere else.</h3>
-                            </a>
-                            <span class="date">recently</span>
-                        </div>
-                        <p>A cinematic train-window scene brought to life with shaders and vibe coding, capturing that dreamy, lost-in-your-thoughts feeling of watching the world go by.</p>
+            <article class="project-card" data-message=": Watching the world pass by in GLSL">
+                <a href="https://trainwindow.vercel.app/" class="image-frame" target="_blank" rel="noopener">
+                    <img src="images/window.png" loading="lazy" decoding="async" alt="Transit Window" class="card-image window-image">
+                </a>
+                <div class="card-text">
+                    <div class="card-header">
+                        <a href="https://trainwindow.vercel.app/" target="_blank" rel="noopener">
+                            <h3>A little window to somewhere else.</h3>
+                        </a>
+                        <span class="date">a while ago</span>
                     </div>
                 </div>
-            </div>
+            </article>
+
+            <article class="project-card" data-message=": Visual identity &amp; posters for Konark '26">
+                <a href="https://www.behance.net/gallery/245378075/Konark26-Project" class="image-frame" target="_blank" rel="noopener">
+                    <img src="images/konark.png" loading="lazy" decoding="async" alt="Konark Experience" class="card-image konark-image">
+                </a>
+                <div class="card-text">
+                    <div class="card-header">
+                        <a href="https://www.behance.net/gallery/245378075/Konark26-Project" target="_blank" rel="noopener">
+                            <h3>Making Konark look like an experience.</h3>
+                        </a>
+                        <span class="date">a while ago</span>
+                    </div>
+                </div>
+            </article>
+
+            <article class="project-card" data-message="; Late-night shader &amp; train departure vibes">
+                <a href="https://departuretrain.vercel.app/" class="image-frame" target="_blank" rel="noopener">
+                    <img src="images/departure.png" loading="lazy" decoding="async" alt="Transit Window" class="card-image window-image">
+                </a>
+                <div class="card-text">
+                    <div class="card-header">
+                        <a href="https://departuretrain.vercel.app/" target="_blank" rel="noopener">
+                            <h3>A little window to somewhere else.</h3>
+                        </a>
+                        <span class="date">a while ago</span>
+                    </div>
+                </div>
+            </article>
         </section>
+
     </main>
 
     <footer class="footer" data-message="; don't be shy, say hello...">
@@ -136,6 +150,9 @@
         <a href="https://x.com/isanjukatariya" class="footer-link" target="_blank" rel="noopener">X</a>
     </footer>
 
-    <script src="script.js"></script>
+    <script defer src="orange/orange-core.js"></script>
+    <script defer src="orange/orange-roam.js"></script>
+    <script defer src="orange/orange-chat.js"></script>
+    <script defer src="script.js"></script>
 </body>
 </html>
