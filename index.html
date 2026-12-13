@@ -4,24 +4,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sanju Singh | Product Designer</title>
-    <meta name="description" content="Portfolio of Sanju Singh — UI/UX & Product Designer crafting digital experiences, interactive prototypes, and creative code.">
+    <meta name="description" content="Portfolio of Sanju Singh — Product Designer who also builds.">
     <meta name="theme-color" content="#DC5C2C">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://sanju-portfolio-three.vercel.app/">
+    <meta property="og:url" content="https://www.isanjukatariya.me/">
     <meta property="og:title" content="Sanju Singh | Product Designer">
-    <meta property="og:description" content="I make digital experiences that feel right from the first tap.">
+    <meta property="og:description" content="Product designer who also builds.">
     <meta property="og:image" content="https://sanju-portfolio-three.vercel.app/images/og-preview.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Sanju Singh | Product Designer">
-    <meta name="twitter:description" content="I make digital experiences that feel right from the first tap.">
+    <meta name="twitter:description" content="Product designer who also builds.">
     <meta name="twitter:image" content="https://sanju-portfolio-three.vercel.app/images/og-preview.png">
     <link rel="icon" type="image/png" href="images/favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..600&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://sanju-portfolio-notes-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin>
     <link rel="stylesheet" href="style.css">
-    
+    <link rel="stylesheet" href="orange/orange.css">
+
 </head>
 <body>
     <div class="custom-cursor">
@@ -31,28 +32,48 @@
     </div>
 
     <main class="main-frame">
-        <div class="frame-3">
-            <div class="frame-31" data-message="; Click or press / to talk to me!">
-                <div class="orange-square"></div>
-                <span class="name">Ask Orange</span>
+        <!-- Top Header: Name + Horizontal Nav (Left) | Horizontal Experience (Right) -->
+        <header class="top-header">
+            <div class="hero-left">
+                <h1 class="hero-title">
+                    <span class="hero-line-1"><span class="my-name">Sanju Singh</span> is a product designer</span><br>who makes UX feel effortless &lt;3
+                </h1>
+
+                <nav class="nav-bar nav-inline" aria-label="Main navigation">
+                    <a href="index.html" class="nav-tab active">Work</a>
+                    <a href="sidequest.html" class="nav-tab">Playground</a>
+                    <a href="notes.html" class="nav-tab">Notes</a>
+                    <a href="about.html" class="nav-tab">About</a>
+                    <div class="frame-31" data-message="; Click or press / to talk to me!">
+                        <div class="orange-square"></div>
+                        <span class="name">Ask Orange</span>
+                    </div>
+                </nav>
             </div>
 
-            <nav class="nav-bar">
-                <a href="index.html" class="nav-tab active">Work</a>
-                <a href="sidequest.html" class="nav-tab">Side Quest</a>
-                <a href="notes.html" class="nav-tab">Notes</a>
-                <a href="about.html" class="nav-tab">About</a>
-            </nav>
-        </div>
+            <aside class="exp-right" aria-label="Experience">
+                <div class="exp-col">
+                    <p class="exp-label">Currently</p>
+                    <ul class="exp-list">
+                        <li><strong>looking for internships</strong></li>
+                    </ul>
+                </div>
 
-        <header class="heading">
-            <h1>Product designer who also builds <3</h1>
+                <div class="exp-col">
+                    <p class="exp-label">Previously</p>
+                    <ul class="exp-list">
+                        <li>UI/UX Intern @ <strong>ReBuild</strong></li>
+                        <li>Web Intern @ <strong>Assanj</strong></li>
+                    </ul>
+                </div>
+            </aside>
         </header>
 
+        <!-- Staggered Work Grid (Short Tags Only, No Underlines) -->
         <section class="body-content">
             <div class="left-column">
-                <div class="project-card">
-                    <a href="velo.html">
+                <article class="project-card">
+                    <a href="velo.html" style="text-decoration: none; color: inherit;">
                         <img src="images/velo.png" decoding="async" data-message=": Campus mobility made easy" alt="Velo Campus Mobility App" class="card-image velo-image">
                     </a>
                     <div class="card-text">
@@ -62,12 +83,12 @@
                             </a>
                             <span class="date">Fall 2026</span>
                         </div>
-                        <p>Making campus mobility easier with seamless EV rentals, secure bookings, and real-time tracking.</p>
+                        <p class="card-tags">Product · Mobile · Seed Funded</p>
                     </div>
-                </div>
+                </article>
 
-                <div class="project-card">
-                    <a href="esummit.html">
+                <article class="project-card">
+                    <a href="esummit.html" style="text-decoration: none; color: inherit;">
                         <img src="images/esummit.png" loading="lazy" decoding="async" data-message=": Ideas beyond boundaries" alt="E-Summit '26 Website" class="card-image esummit-image">
                     </a>
                     <div class="card-text">
@@ -77,14 +98,14 @@
                             </a>
                             <span class="date">Fall 2026</span>
                         </div>
-                        <p>Bringing startup ideas to life through a bold digital experience celebrating innovation and entrepreneurship.</p>
+                        <p class="card-tags">Web · Event</p>
                     </div>
-                </div>
+                </article>
             </div>
 
             <div class="right-column">
-                <div class="project-card">
-                    <a href="dormi.html">
+                <article class="project-card">
+                    <a href="dormi.html" style="text-decoration: none; color: inherit;">
                         <img src="images/dormi.png" decoding="async" data-message=": Finding a safe stay near campus" alt="Dormi PG and Hostel Finder" class="card-image esummit-image">
                     </a>
                     <div class="card-text">
@@ -94,27 +115,26 @@
                             </a>
                             <span class="date">Summer 2026</span>
                         </div>
-                        <p>A student-first PG and hostel finder with verified photos, campus walking distances, and side-by-side stay comparisons.</p>
+                        <p class="card-tags">Product · Mobile</p>
                     </div>
-                </div>
+                </article>
 
-                <div class="project-card">
-                    <a href="workmate.html">
+                <article class="project-card">
+                    <a href="workmate.html" style="text-decoration: none; color: inherit;">
                         <img src="images/workmate.png" loading="lazy" decoding="async" data-message=": Bridging the language gap" alt="WorkMate App" class="card-image velo-image">
                     </a>
                     <div class="card-text">
                         <div class="card-header">
                             <a href="workmate.html" style="text-decoration: none; color: inherit;">
-                                <h3>WorkMate: A Multilingual Workforce App</h3>
+                                <h3>WorkMate: Multilingual Workforce App</h3>
                             </a>
                             <span class="date">Summer 2026</span>
                         </div>
-                        <p>A multilingual workforce app that helps frontline workers check daily tasks, shifts, and pay in their own language.</p>
+                        <p class="card-tags">Product · Multilingual</p>
                     </div>
-                </div>
+                </article>
             </div>
         </section>
-        
     </main>
 
     <section class="footer-game" aria-label="Orange slingshot mini-game">
@@ -131,9 +151,11 @@
         <a href="https://x.com/isanjukatariya" class="footer-link" target="_blank" rel="noopener">X</a>
     </footer>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
-    <script src="slingshot.js"></script>
-
-    <script src="script.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+    <script defer src="orange/slingshot.js"></script>
+    <script defer src="orange/orange-core.js"></script>
+    <script defer src="orange/orange-roam.js"></script>
+    <script defer src="orange/orange-chat.js"></script>
+    <script defer src="script.js"></script>
 </body>
 </html>
