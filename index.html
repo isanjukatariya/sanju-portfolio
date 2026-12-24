@@ -22,9 +22,17 @@
     <link rel="preconnect" href="https://sanju-portfolio-notes-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="orange/orange.css">
-
 </head>
 <body>
+    <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+        <defs>
+            <filter id="memo-paper-grain">
+                <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
+                <feColorMatrix type="saturate" values="0" />
+            </filter>
+        </defs>
+    </svg>
+
     <div class="custom-cursor">
         <div class="cursor-shape">
             <span class="cursor-text-content"></span>
@@ -69,70 +77,110 @@
             </aside>
         </header>
 
-        <!-- Staggered Work Grid (Short Tags Only, No Underlines) -->
-        <section class="body-content">
-            <div class="left-column">
-                <article class="project-card">
-                    <a href="velo.html" style="text-decoration: none; color: inherit;">
-                        <img src="images/velo.png" decoding="async" data-message=": Campus mobility made easy" alt="Velo Campus Mobility App" class="card-image velo-image">
-                    </a>
-                    <div class="card-text">
-                        <div class="card-header">
-                            <a href="velo.html" style="text-decoration: none; color: inherit;">
-                                <h3>Velo: Campus Mobility App</h3>
-                            </a>
-                            <span class="date">Fall 2026</span>
-                        </div>
-                        <p class="card-tags">Product · Mobile · Seed Funded</p>
-                    </div>
-                </article>
+        <!-- Work Section: 4 Horizontal Flush-Split Dog-Ear Cards -->
+        <section class="work-section" aria-label="Selected work">
+            <div class="work-list">
 
-                <article class="project-card">
-                    <a href="esummit.html" style="text-decoration: none; color: inherit;">
-                        <img src="images/esummit.png" loading="lazy" decoding="async" data-message=": Ideas beyond boundaries" alt="E-Summit '26 Website" class="card-image esummit-image">
-                    </a>
-                    <div class="card-text">
-                        <div class="card-header">
-                            <a href="esummit.html" style="text-decoration: none; color: inherit;">
-                                <h3>E-Summit '26</h3>
-                            </a>
-                            <span class="date">Fall 2026</span>
+                <a href="velo.html" class="work-card-wrap" data-message=": Campus mobility made easy">
+                    <article class="work-card">
+                        <svg class="work-dogear" viewBox="0 0 24 24" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <polygon points="0,0 24,24 0,24" fill="#EFECE4" />
+                            <polyline points="0,0 0,24 24,24" stroke="#DFDDD5" stroke-width="1" vector-effect="non-scaling-stroke" />
+                            <line x1="0" y1="0" x2="24" y2="24" stroke="#DFDDD5" stroke-width="1" vector-effect="non-scaling-stroke" />
+                        </svg>
+                        <div class="work-media">
+                            <img src="images/velo.png" decoding="async" alt="Velo Campus Mobility App">
                         </div>
-                        <p class="card-tags">Web · Event</p>
-                    </div>
-                </article>
+                        <div class="work-info">
+                            <svg class="paper-grain" aria-hidden="true"><rect width="100%" height="100%" filter="url(#memo-paper-grain)" /></svg>
+                            <span class="work-season">Fall 2026</span>
+                            <div class="work-middle">
+                                <h2 class="work-title">Velo: Campus Mobility App</h2>
+                                <p class="work-desc">Campus bicycle-sharing experience paired with smart IoT parking locks and instant QR unlock.</p>
+                            </div>
+                            <div class="work-meta">Product · Mobile · Seed Funded</div>
+                        </div>
+                    </article>
+                </a>
+
+                <a href="dormi.html" class="work-card-wrap" data-message=": Finding a safe stay near campus">
+                    <article class="work-card">
+                        <svg class="work-dogear" viewBox="0 0 24 24" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <polygon points="0,0 24,24 0,24" fill="#EFECE4" />
+                            <polyline points="0,0 0,24 24,24" stroke="#DFDDD5" stroke-width="1" vector-effect="non-scaling-stroke" />
+                            <line x1="0" y1="0" x2="24" y2="24" stroke="#DFDDD5" stroke-width="1" vector-effect="non-scaling-stroke" />
+                        </svg>
+                        <div class="work-media">
+                            <img src="images/dormi.png" decoding="async" alt="Dormi PG and Hostel Finder">
+                        </div>
+                        <div class="work-info">
+                            <svg class="paper-grain" aria-hidden="true"><rect width="100%" height="100%" filter="url(#memo-paper-grain)" /></svg>
+                            <span class="work-season">Summer 2026</span>
+                            <div class="work-middle">
+                                <h2 class="work-title">Dormi: PG &amp; Hostel Finder</h2>
+                                <p class="work-desc">Verified student housing discovery with room comparisons, commute radius, and transparent amenities.</p>
+                            </div>
+                            <div class="work-meta">Product · Mobile</div>
+                        </div>
+                    </article>
+                </a>
+
+                <a href="orangefonts.html" class="work-card-wrap" data-message=": Clean font manager built with Orange">
+    <article class="work-card">
+        <svg class="work-dogear" viewBox="0 0 24 24" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <polygon points="0,0 24,24 0,24" fill="#EFECE4" />
+            <polyline points="0,0 0,24 24,24" stroke="#DFDDD5" stroke-width="1" vector-effect="non-scaling-stroke" />
+            <line x1="0" y1="0" x2="24" y2="24" stroke="#DFDDD5" stroke-width="1" vector-effect="non-scaling-stroke" />
+        </svg>
+        <div class="work-media">
+    <video
+        autoplay
+        loop
+        muted
+        playsinline
+        preload="auto"
+        onloadeddata="this.muted=true;this.play().catch(()=>{})"
+        aria-label="OrangeFonts Font Manager preview"
+    >
+        <source src="images/orangefonts-6s-loop.webm" type="video/webm">
+    </video>
+</div>
+
+        <div class="work-info">
+            <svg class="paper-grain" aria-hidden="true"><rect width="100%" height="100%" filter="url(#memo-paper-grain)" /></svg>
+            <span class="work-season">Winter 2026</span>
+            <div class="work-middle">
+                <h2 class="work-title">OrangeFonts: Font Manager</h2>
+                <p class="work-desc">Lightweight Windows font manager for discovering 3,000+ free web fonts and keeping local libraries clutter-free.</p>
             </div>
+            <div class="work-meta">Tool · Typography · Open Source</div>
+        </div>
+    </article>
+</a>
 
-            <div class="right-column">
-                <article class="project-card">
-                    <a href="dormi.html" style="text-decoration: none; color: inherit;">
-                        <img src="images/dormi.png" decoding="async" data-message=": Finding a safe stay near campus" alt="Dormi PG and Hostel Finder" class="card-image esummit-image">
-                    </a>
-                    <div class="card-text">
-                        <div class="card-header">
-                            <a href="dormi.html" style="text-decoration: none; color: inherit;">
-                                <h3>Dormi: PG &amp; Hostel Finder</h3>
-                            </a>
-                            <span class="date">Summer 2026</span>
-                        </div>
-                        <p class="card-tags">Product · Mobile</p>
-                    </div>
-                </article>
 
-                <article class="project-card">
-                    <a href="workmate.html" style="text-decoration: none; color: inherit;">
-                        <img src="images/workmate.png" loading="lazy" decoding="async" data-message=": Bridging the language gap" alt="WorkMate App" class="card-image velo-image">
-                    </a>
-                    <div class="card-text">
-                        <div class="card-header">
-                            <a href="workmate.html" style="text-decoration: none; color: inherit;">
-                                <h3>WorkMate: Multilingual Workforce App</h3>
-                            </a>
-                            <span class="date">Summer 2026</span>
+                <a href="esummit.html" class="work-card-wrap" data-message=": Ideas beyond boundaries">
+                    <article class="work-card">
+                        <svg class="work-dogear" viewBox="0 0 24 24" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <polygon points="0,0 24,24 0,24" fill="#EFECE4" />
+                            <polyline points="0,0 0,24 24,24" stroke="#DFDDD5" stroke-width="1" vector-effect="non-scaling-stroke" />
+                            <line x1="0" y1="0" x2="24" y2="24" stroke="#DFDDD5" stroke-width="1" vector-effect="non-scaling-stroke" />
+                        </svg>
+                        <div class="work-media">
+                            <img src="images/esummit.png" loading="lazy" decoding="async" alt="E-Summit '26 Website">
                         </div>
-                        <p class="card-tags">Product · Multilingual</p>
-                    </div>
-                </article>
+                        <div class="work-info">
+                            <svg class="paper-grain" aria-hidden="true"><rect width="100%" height="100%" filter="url(#memo-paper-grain)" /></svg>
+                            <span class="work-season">Fall 2026</span>
+                            <div class="work-middle">
+                                <h2 class="work-title">E-Summit '26</h2>
+                                <p class="work-desc">End-to-end registration, speaker schedule, and live pass experience for an annual entrepreneurship summit.</p>
+                            </div>
+                            <div class="work-meta">Web · Event</div>
+                        </div>
+                    </article>
+                </a>
+
             </div>
         </section>
     </main>
