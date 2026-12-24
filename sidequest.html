@@ -13,6 +13,15 @@
     <link rel="stylesheet" href="orange/orange.css">
 </head>
 <body>
+    <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+        <defs>
+            <filter id="memo-paper-grain">
+                <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
+                <feColorMatrix type="saturate" values="0" />
+            </filter>
+        </defs>
+    </svg>
+
     <div class="custom-cursor">
         <div class="cursor-shape">
             <span class="cursor-text-content"></span>
@@ -56,92 +65,131 @@
             </aside>
         </header>
 
-        <section class="body-content playground-grid">
-            <article class="project-card" data-message=": Rendered with chakra">
-                <a href="https://akatsukiflag.vercel.app/" class="image-frame" target="_blank" rel="noopener">
-                    <img src="images/akatsuki.png" loading="lazy" decoding="async" alt="Akatsuki Cloud" class="card-image akatsuki-image">
-                </a>
-                <div class="card-text">
-                    <div class="card-header">
-                        <a href="https://akatsukiflag.vercel.app/" target="_blank" rel="noopener">
-                            <h3>Akatsuki WebGL Render</h3>
-                        </a>
-                        <span class="date">a while ago</span>
-                    </div>
-                </div>
-            </article>
+        <section class="work-section" aria-label="Playground projects">
+            <div class="work-list work-list--playground">
 
-            <article class="project-card" data-message="; A tiny ship riding pixel waves">
-                <a href="https://pixelflow-tau.vercel.app/" class="image-frame" target="_blank" rel="noopener">
-                    <img src="images/pixelwave.png" loading="lazy" decoding="async" alt="Just going with the flow" class="card-image pixelwave-image">
+                <a href="https://akatsukiflag.vercel.app/" class="work-card-wrap" target="_blank" rel="noopener" data-message=": Rendered with chakra">
+                    <article class="work-card">
+                        <svg class="work-dogear" viewBox="0 0 24 24" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <polygon points="0,0 24,24 0,24" fill="#EFECE4" />
+                            <polyline points="0,0 0,24 24,24" stroke="#DFDDD5" stroke-width="1" vector-effect="non-scaling-stroke" />
+                            <line x1="0" y1="0" x2="24" y2="24" stroke="#DFDDD5" stroke-width="1" vector-effect="non-scaling-stroke" />
+                        </svg>
+                        <div class="work-media">
+                            <img src="images/akatsuki.png" loading="lazy" decoding="async" alt="Akatsuki Cloud">
+                        </div>
+                        <div class="work-info">
+                            <svg class="paper-grain" aria-hidden="true"><rect width="100%" height="100%" filter="url(#memo-paper-grain)" /></svg>
+                            <div class="work-middle">
+                                <h2 class="work-title">Akatsuki WebGL Render</h2>
+                            </div>
+                            <span class="work-season">a while ago</span>
+                        </div>
+                    </article>
                 </a>
-                <div class="card-text">
-                    <div class="card-header">
-                        <a href="https://pixelflow-tau.vercel.app/" target="_blank" rel="noopener">
-                            <h3>Just going with the flow</h3>
-                        </a>
-                        <span class="date">a while ago</span>
-                    </div>
-                </div>
-            </article>
 
-            <article class="project-card" data-message="; My anime watchlist">
-                <a href="https://gallery-phi-plum.vercel.app/" class="image-frame" target="_blank" rel="noopener">
-                    <img src="images/anime.png" loading="lazy" decoding="async" alt="Anime Archive" class="card-image desktop-image">
+                <a href="https://pixelflow-tau.vercel.app/" class="work-card-wrap" target="_blank" rel="noopener" data-message="; A tiny ship riding pixel waves">
+                    <article class="work-card">
+                        <svg class="work-dogear" viewBox="0 0 24 24" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <polygon points="0,0 24,24 0,24" fill="#EFECE4" />
+                            <polyline points="0,0 0,24 24,24" stroke="#DFDDD5" stroke-width="1" vector-effect="non-scaling-stroke" />
+                            <line x1="0" y1="0" x2="24" y2="24" stroke="#DFDDD5" stroke-width="1" vector-effect="non-scaling-stroke" />
+                        </svg>
+                        <div class="work-media">
+                            <img src="images/pixelwave.png" loading="lazy" decoding="async" alt="Just going with the flow">
+                        </div>
+                        <div class="work-info">
+                            <svg class="paper-grain" aria-hidden="true"><rect width="100%" height="100%" filter="url(#memo-paper-grain)" /></svg>
+                            <div class="work-middle">
+                                <h2 class="work-title">Just going with the flow</h2>
+                            </div>
+                            <span class="work-season">a while ago</span>
+                        </div>
+                    </article>
                 </a>
-                <div class="card-text">
-                    <div class="card-header">
-                        <a href="https://gallery-phi-plum.vercel.app/" target="_blank" rel="noopener">
-                            <h3>Archive Gallery</h3>
-                        </a>
-                        <span class="date">a while ago</span>
-                    </div>
-                </div>
-            </article>
 
-            <article class="project-card" data-message=": Watching the world pass by in GLSL">
-                <a href="https://trainwindow.vercel.app/" class="image-frame" target="_blank" rel="noopener">
-                    <img src="images/window.png" loading="lazy" decoding="async" alt="Transit Window" class="card-image window-image">
+                <a href="https://gallery-phi-plum.vercel.app/" class="work-card-wrap" target="_blank" rel="noopener" data-message="; My anime watchlist">
+                    <article class="work-card">
+                        <svg class="work-dogear" viewBox="0 0 24 24" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <polygon points="0,0 24,24 0,24" fill="#EFECE4" />
+                            <polyline points="0,0 0,24 24,24" stroke="#DFDDD5" stroke-width="1" vector-effect="non-scaling-stroke" />
+                            <line x1="0" y1="0" x2="24" y2="24" stroke="#DFDDD5" stroke-width="1" vector-effect="non-scaling-stroke" />
+                        </svg>
+                        <div class="work-media">
+                            <img src="images/anime.png" loading="lazy" decoding="async" alt="Anime Archive">
+                        </div>
+                        <div class="work-info">
+                            <svg class="paper-grain" aria-hidden="true"><rect width="100%" height="100%" filter="url(#memo-paper-grain)" /></svg>
+                            <div class="work-middle">
+                                <h2 class="work-title">Archive Gallery</h2>
+                            </div>
+                            <span class="work-season">a while ago</span>
+                        </div>
+                    </article>
                 </a>
-                <div class="card-text">
-                    <div class="card-header">
-                        <a href="https://trainwindow.vercel.app/" target="_blank" rel="noopener">
-                            <h3>A little window to somewhere else.</h3>
-                        </a>
-                        <span class="date">a while ago</span>
-                    </div>
-                </div>
-            </article>
 
-            <article class="project-card" data-message=": Visual identity &amp; posters for Konark '26">
-                <a href="https://www.behance.net/gallery/245378075/Konark26-Project" class="image-frame" target="_blank" rel="noopener">
-                    <img src="images/konark.png" loading="lazy" decoding="async" alt="Konark Experience" class="card-image konark-image">
+                <a href="https://trainwindow.vercel.app/" class="work-card-wrap" target="_blank" rel="noopener" data-message=": Watching the world pass by in GLSL">
+                    <article class="work-card">
+                        <svg class="work-dogear" viewBox="0 0 24 24" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <polygon points="0,0 24,24 0,24" fill="#EFECE4" />
+                            <polyline points="0,0 0,24 24,24" stroke="#DFDDD5" stroke-width="1" vector-effect="non-scaling-stroke" />
+                            <line x1="0" y1="0" x2="24" y2="24" stroke="#DFDDD5" stroke-width="1" vector-effect="non-scaling-stroke" />
+                        </svg>
+                        <div class="work-media">
+                            <img src="images/window.png" loading="lazy" decoding="async" alt="Transit Window">
+                        </div>
+                        <div class="work-info">
+                            <svg class="paper-grain" aria-hidden="true"><rect width="100%" height="100%" filter="url(#memo-paper-grain)" /></svg>
+                            <div class="work-middle">
+                                <h2 class="work-title">A little window to somewhere else.</h2>
+                            </div>
+                            <span class="work-season">a while ago</span>
+                        </div>
+                    </article>
                 </a>
-                <div class="card-text">
-                    <div class="card-header">
-                        <a href="https://www.behance.net/gallery/245378075/Konark26-Project" target="_blank" rel="noopener">
-                            <h3>Making Konark look like an experience.</h3>
-                        </a>
-                        <span class="date">a while ago</span>
-                    </div>
-                </div>
-            </article>
 
-            <article class="project-card" data-message="; Late-night shader &amp; train departure vibes">
-                <a href="https://departuretrain.vercel.app/" class="image-frame" target="_blank" rel="noopener">
-                    <img src="images/departure.png" loading="lazy" decoding="async" alt="Transit Window" class="card-image window-image">
+                <a href="https://www.behance.net/gallery/245378075/Konark26-Project" class="work-card-wrap" target="_blank" rel="noopener" data-message=": Visual identity &amp; posters for Konark '26">
+                    <article class="work-card">
+                        <svg class="work-dogear" viewBox="0 0 24 24" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <polygon points="0,0 24,24 0,24" fill="#EFECE4" />
+                            <polyline points="0,0 0,24 24,24" stroke="#DFDDD5" stroke-width="1" vector-effect="non-scaling-stroke" />
+                            <line x1="0" y1="0" x2="24" y2="24" stroke="#DFDDD5" stroke-width="1" vector-effect="non-scaling-stroke" />
+                        </svg>
+                        <div class="work-media">
+                            <img src="images/konark.png" loading="lazy" decoding="async" alt="Konark Experience">
+                        </div>
+                        <div class="work-info">
+                            <svg class="paper-grain" aria-hidden="true"><rect width="100%" height="100%" filter="url(#memo-paper-grain)" /></svg>
+                            <div class="work-middle">
+                                <h2 class="work-title">Making Konark look like an experience.</h2>
+                            </div>
+                            <span class="work-season">a while ago</span>
+                        </div>
+                    </article>
                 </a>
-                <div class="card-text">
-                    <div class="card-header">
-                        <a href="https://departuretrain.vercel.app/" target="_blank" rel="noopener">
-                            <h3>A little window to somewhere else.</h3>
-                        </a>
-                        <span class="date">a while ago</span>
-                    </div>
-                </div>
-            </article>
+
+                <a href="https://departuretrain.vercel.app/" class="work-card-wrap" target="_blank" rel="noopener" data-message="; Late-night shader &amp; train departure vibes">
+                    <article class="work-card">
+                        <svg class="work-dogear" viewBox="0 0 24 24" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <polygon points="0,0 24,24 0,24" fill="#EFECE4" />
+                            <polyline points="0,0 0,24 24,24" stroke="#DFDDD5" stroke-width="1" vector-effect="non-scaling-stroke" />
+                            <line x1="0" y1="0" x2="24" y2="24" stroke="#DFDDD5" stroke-width="1" vector-effect="non-scaling-stroke" />
+                        </svg>
+                        <div class="work-media">
+                            <img src="images/departure.png" loading="lazy" decoding="async" alt="Transit Window">
+                        </div>
+                        <div class="work-info">
+                            <svg class="paper-grain" aria-hidden="true"><rect width="100%" height="100%" filter="url(#memo-paper-grain)" /></svg>
+                            <div class="work-middle">
+                                <h2 class="work-title">A little window to somewhere else.</h2>
+                            </div>
+                            <span class="work-season">a while ago</span>
+                        </div>
+                    </article>
+                </a>
+
+            </div>
         </section>
-
     </main>
 
     <footer class="footer" data-message="; don't be shy, say hello...">
