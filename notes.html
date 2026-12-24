@@ -14,6 +14,15 @@
     <link rel="stylesheet" href="orange/orange.css">
 </head>
 <body>
+    <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+        <defs>
+            <filter id="memo-paper-grain">
+                <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
+                <feColorMatrix type="saturate" values="0" />
+            </filter>
+        </defs>
+    </svg>
+
     <div class="custom-cursor">
         <div class="cursor-shape">
             <span class="cursor-text-content"></span>
@@ -58,57 +67,67 @@
         </header>
 
         <section class="notes-section">
-            <div class="note-composer-wrapper" id="noteComposer">
-                <form class="note-composer-box" id="noteForm">
-                    <div class="composer-header">
-                        <span>: NEW NOTE // PUBLIC WALL</span>
-                        <button type="button" class="composer-close" id="closeComposer">[ cancel ]</button>
-                    </div>
-
-                    <textarea id="noteMessage" class="note-textarea" rows="3" maxlength="280" placeholder="write whatever is on your mind..."></textarea>
-
-                    <div class="doodle-toggle-row">
-                        <button type="button" class="doodle-toggle-btn" id="toggleDoodleBtn">
-                            <span id="doodleArrow">▸</span> or leave a little drawing
-                        </button>
-                    </div>
-
-                    <div class="doodle-pad-wrapper" id="doodlePadWrapper">
-                        <div class="doodle-toolbar">
-                            <div class="color-swatches">
-                                <button type="button" class="color-swatch active" style="background: var(--accent);"></button>
-                                <button type="button" class="color-swatch" data-color="#32404F" style="background: #32404F;"></button>
-                                <button type="button" class="color-swatch" data-color="#2563EB" style="background: #2563EB;"></button>
-                                <button type="button" class="color-swatch" data-color="#2E7D32" style="background: #2E7D32;"></button>
-                            </div>
-                            <div class="doodle-actions">
-                                <select id="brushSize" class="doodle-select">
-                                    <option value="2">fine</option>
-                                    <option value="4">medium</option>
-                                    <option value="8">bold</option>
-                                </select>
-                                <button type="button" class="doodle-action-btn" id="undoDoodle">undo</button>
-                                <button type="button" class="doodle-action-btn" id="clearDoodle">clear</button>
-                            </div>
-                        </div>
-                        <canvas id="doodleCanvas" width="520" height="200"></canvas>
-                    </div>
-
-                    <div class="composer-footer">
-                        <input type="text" id="noteAuthor" class="note-author-input" maxlength="32" placeholder="Your name or @handle (optional)" />
-                        <button type="submit" class="note-submit-btn" id="submitNoteBtn">Post note ↗</button>
-                    </div>
-                </form>
-            </div>
-
-            <div class="notes-masonry" id="notesMasonry">
-                <button type="button" class="new-note-trigger" id="openComposerBtn" data-message="; write something nice!">
-                    <span>+ New note</span>
-                </button>
-                <div id="notesListContainer" style="display: contents;"></div>
+            <div class="notes-grid" id="notesGrid">
+                <div class="notes-col" id="notesCol1">
+                    <button type="button" class="new-note-trigger" id="openComposerBtn" data-message="; write something nice!">
+                        <span class="new-note-plus">+</span><span>New note</span>
+                    </button>
+                </div>
+                <div class="notes-col" id="notesCol2"></div>
+                <div class="notes-col" id="notesCol3"></div>
             </div>
         </section>
     </main>
+
+    <div class="modal-backdrop" id="noteComposer" role="dialog" aria-modal="true" aria-label="New note" aria-hidden="true">
+        <div class="modal-frame">
+            <form class="modal-sheet" id="noteForm">
+                <svg class="paper-grain" aria-hidden="true"><rect width="100%" height="100%" filter="url(#memo-paper-grain)" /></svg>
+                <svg class="modal-dogear-flap" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M0 1.5 L20.5 22 L0 22 Z" fill="rgba(20,18,14,0.065)" transform="translate(-1.2, 1.2)" />
+                    <path d="M0 0 L22 22 L0 22 Z" fill="#EFECE4" />
+                    <path d="M0.5 0 L0.5 21.5 L22 21.5" stroke="#DFDDD5" stroke-width="1" />
+                    <path d="M0 0 L22 22" stroke="#DFDDD5" stroke-width="1" />
+                </svg>
+                <div class="modal-top">
+                    <div class="modal-tabs" role="tablist" aria-label="Note content">
+                        <button type="button" class="modal-tab is-active" id="tab-write" role="tab" aria-controls="pane-write" aria-selected="true">Write</button>
+                        <button type="button" class="modal-tab" id="tab-draw" role="tab" aria-controls="pane-draw" aria-selected="false">Draw</button>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-pane" id="pane-write" role="tabpanel" aria-labelledby="tab-write">
+                        <textarea id="noteMessage" class="modal-textarea" maxlength="280" placeholder="Write something..."></textarea>
+                    </div>
+                    <div class="modal-pane is-hidden" id="pane-draw" role="tabpanel" aria-labelledby="tab-draw" aria-hidden="true">
+                        <div class="draw-surface"><canvas id="doodleCanvas"></canvas></div>
+                        <div class="draw-toolbar">
+                            <div class="ink-group">
+                                <button type="button" class="ink-swatch is-active" data-color="#1A1918" style="background:#1A1918;" aria-label="Charcoal ink"></button>
+                                <button type="button" class="ink-swatch" data-color="#DC5C2C" style="background:#DC5C2C;" aria-label="Orange ink"></button>
+                                <button type="button" class="ink-swatch" data-color="#2442B8" style="background:#2442B8;" aria-label="Blue ink"></button>
+                                <button type="button" class="ink-swatch" data-color="#2E6F40" style="background:#2E6F40;" aria-label="Green ink"></button>
+                            </div>
+                            <div class="draw-controls">
+                                <button type="button" class="draw-text-btn is-active" data-size="2">Thin</button>
+                                <button type="button" class="draw-text-btn" data-size="4.5">Bold</button>
+                                <button type="button" class="draw-text-btn" id="undoDoodle">Undo</button>
+                                <button type="button" class="draw-text-btn" id="clearDoodle">Clear</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-rule" aria-hidden="true"></div>
+                <footer class="modal-footer">
+                    <input type="text" id="noteAuthor" class="name-input" maxlength="32" placeholder="Enter your name" />
+                    <div class="modal-actions">
+                        <button type="button" class="modal-cancel" id="closeComposer">Cancel</button>
+                        <button type="submit" class="modal-submit is-muted" id="submitNoteBtn">Post note</button>
+                    </div>
+                </footer>
+            </form>
+        </div>
+    </div>
 
     <footer class="footer" data-message="; don't be shy, say hello...">
         <a href="mailto:isanjukatariya@gmail.com" class="footer-link">isanjukatariya@gmail.com</a>
