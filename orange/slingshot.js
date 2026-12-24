@@ -529,8 +529,6 @@
     let isDocked = isTouch;
     let isDragging = false;
     let isFlying = false;
-    let gameExpression = 'normal';
-    let gameExpressionUntil = 0;
     let settleFrames = 0;
     let hitstopFrames = 0;
     let shakePower = 0;
@@ -541,11 +539,30 @@
 
     let rafId = 0;
     let destroyed = false;
-    let canvasVisible = false;
+    let isInView = true;
     let resizeObserver = null;
-    let visibilityObserver = null;
+    let intersectionObserver = null;
     let frameCounter = 0;
     let animTime = 0;
+    let gameExpression = 'neutral';
+    let gameExpressionUntil = 0;
+    let lastKnockedCount = 0;
+    let cachedAccentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#DC5C2C';
+
+    function refreshAccentColor() {
+      cachedAccentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#DC5C2C';
+      wakeRender();
+    }
+
+    function wakeRender() {
+      if (destroyed || document.hidden || !isInView || rafId) return;
+      rafId = requestAnimationFrame(render);
+    }
+
+    function setGameExpression(name, duration) {
+      gameExpression = name;
+      gameExpressionUntil = duration ? performance.now() + duration : 0;
+    }
 
     function seededRandom(seed) {
       let s = seed % 2147483647;
@@ -719,7 +736,6 @@
     }
 
     function updateScoreUI() {
-      if (!scoreEl) return;
       let knocked = 0;
       for (let i = 0; i < boxes.length; i++) {
         const b = boxes[i];
@@ -729,7 +745,9 @@
           knocked++;
         }
       }
-      scoreEl.textContent = `${knocked} / ${boxes.length}`;
+      if (scoreEl) scoreEl.textContent = `${knocked} / ${boxes.length}`;
+      if (knocked > lastKnockedCount) setGameExpression('excited', 1100);
+      lastKnockedCount = knocked;
     }
 
     function buildWorld() {
@@ -738,6 +756,8 @@
       impactFX = [];
       debris = [];
       orangeBody = null;
+      lastKnockedCount = 0;
+      setGameExpression('happy', 700);
       isFlying = false;
       isDragging = false;
       settleFrames = 0;
@@ -801,6 +821,7 @@
 
       World.add(world, boxes);
       updateScoreUI();
+      wakeRender();
     }
 
     function resize(force) {
@@ -905,6 +926,7 @@
               const mx = (orangeBody.position.x + other.position.x) * 0.5;
               const my = (orangeBody.position.y + other.position.y) * 0.5;
               spawnImpactEffect(mx, my, relSpeed, other);
+              setGameExpression('confused', 320);
 
               const pushBoost = Math.min(0.10, relSpeed * 0.005);
               Body.applyForce(other, other.position, {
@@ -998,16 +1020,23 @@
         bandVel.y = 0;
         const pullRatioX = (pullPos.x - anchor.x) / maxPull;
         slingBendTarget = Math.max(-0.14, Math.min(0.14, pullRatioX * 0.13));
+        setGameExpression('skeptical', 120);
+        wakeRender();
         return;
       }
 
       if (!isTouch && !isFlying) {
         const nearAnchor = dist(pos, anchor) < 72;
         if (nearAnchor && !isDocked) {
+          if (orangeBody) {
+            Composite.remove(world, orangeBody);
+            orangeBody = null;
+          }
           isDocked = true;
           pullPos = { x: anchor.x, y: anchor.y };
           document.body.classList.add('cursor-in-slingshot');
           canvas.style.cursor = 'grab';
+          wakeRender();
         } else if (!nearAnchor && isDocked) {
           isDocked = false;
           document.body.classList.remove('cursor-in-slingshot');
@@ -1026,6 +1055,7 @@
 
     function onPointerDown(e) {
       if (isFlying) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
       const pos = getPointerPos(e);
       if (dist(pos, anchor) < 84) {
         if (orangeBody) {
@@ -1045,13 +1075,35 @@
         bandVel.y = 0;
         const pullRatioX = (pullPos.x - anchor.x) / maxPull;
         slingBendTarget = Math.max(-0.14, Math.min(0.14, pullRatioX * 0.13));
+        wakeRender();
       }
+    }
+
+    function releasePointerCaptureSafe(pointerId) {
+      try {
+        if (canvas.hasPointerCapture && canvas.hasPointerCapture(pointerId)) {
+          canvas.releasePointerCapture(pointerId);
+        }
+      } catch (err) {}
+    }
+
+    function onPointerCancel(e) {
+      if (!isDragging || e.pointerId !== activePointerId) return;
+      isDragging = false;
+      activePointerId = null;
+      releasePointerCaptureSafe(e.pointerId);
+      canvas.style.cursor = '';
+      document.body.classList.remove('cursor-in-slingshot');
+      slingBendTarget = 0;
+      pullPos = { x: anchor.x, y: anchor.y };
+      isDocked = isTouch;
     }
 
     function onPointerUp(e) {
       if (!isDragging || e.pointerId !== activePointerId) return;
       isDragging = false;
-      canvas.releasePointerCapture(e.pointerId);
+      activePointerId = null;
+      releasePointerCaptureSafe(e.pointerId);
       canvas.style.cursor = '';
       document.body.classList.remove('cursor-in-slingshot');
 
@@ -1082,9 +1134,11 @@
       bandVel.y = dy * 0.34;
 
       isFlying = true;
+      setGameExpression('surprised', 900);
       isDocked = false;
       settleFrames = 0;
       pullPos = { x: anchor.x, y: anchor.y };
+      wakeRender();
     }
 
     function onWindowResize() {
@@ -1093,7 +1147,19 @@
 
     function onPageShow(e) {
       if (e.persisted) {
+        refreshAccentColor();
         resize(true);
+      }
+    }
+
+    function onVisibilityChange() {
+      if (document.hidden) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else {
+        wakeRender();
       }
     }
 
@@ -1101,8 +1167,11 @@
     canvas.addEventListener('pointerleave', onPointerLeave);
     canvas.addEventListener('pointerdown', onPointerDown);
     canvas.addEventListener('pointerup', onPointerUp);
+    canvas.addEventListener('pointercancel', onPointerCancel);
     window.addEventListener('resize', onWindowResize);
     window.addEventListener('pageshow', onPageShow);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    document.addEventListener('orange-theme-changed', refreshAccentColor);
 
     if (resetBtn) {
       resetBtn.addEventListener('click', buildWorld);
@@ -1113,6 +1182,26 @@
         resize(false);
       });
       resizeObserver.observe(canvas);
+    }
+
+    if (typeof IntersectionObserver !== 'undefined') {
+      intersectionObserver = new IntersectionObserver(function (entries) {
+        const entry = entries[0];
+        if (!entry) return;
+        isInView = entry.isIntersecting;
+        if (isInView) {
+          wakeRender();
+        } else {
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+          if (!isDragging) {
+            document.body.classList.remove('cursor-in-slingshot');
+          }
+        }
+      }, { rootMargin: '80px 0px', threshold: 0 });
+      intersectionObserver.observe(canvas);
     }
 
     function updateSlingshotBend() {
@@ -1342,7 +1431,6 @@
       const isMobile = width < 600;
       const seaH = isMobile ? 28 : 42;
       const horizonY = groundY - seaH;
-      const envScale = isMobile ? 0.34 : 0.54;
 
       ctx.save();
 
@@ -1875,6 +1963,16 @@
       ctx.restore();
     }
 
+    // Normalized medium eye geometry matching orange-core.js FIGMA_REACTIONS
+    const SLING_FIGMA_PATHS = typeof Path2D !== 'undefined' ? {
+      neutral:   [new Path2D('M27 27h10v22H27Z'), new Path2D('M63 27h10v22H63Z')],
+      happy:     [new Path2D('M23 42 32 30l9 12-5 4-4-5-4 5Z'), new Path2D('M59 42 68 30l9 12-5 4-4-5-4 5Z')],
+      excited:   [new Path2D('m23 29 9 4 9-4-3 18H26Z'), new Path2D('m59 29 9 4 9-4-3 18H62Z')],
+      skeptical: [new Path2D('m23 38 18-5 2 6-18 5Z'), new Path2D('m61 30 14 2-2 14-14-2Z')],
+      surprised: [new Path2D('m32 27 9 11-9 11-9-11Z'), new Path2D('m68 27 9 11-9 11-9-11Z')],
+      confused:  [new Path2D('m24 33 15 4-2 10-15-4Z'), new Path2D('m62 28 13 6-6 14-13-6Z')]
+    } : null;
+
     function drawOrange(x, y, angle, lookX, lookY, inPouch) {
       ctx.save();
       ctx.translate(x, y);
@@ -1886,50 +1984,36 @@
         ctx.fillRect(-ORANGE_SIZE / 2 - 2.2, -ORANGE_SIZE / 2 - 2.2, ORANGE_SIZE + 4.4, ORANGE_SIZE + 4.4);
       }
 
-      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#DC5C2C';
+      ctx.fillStyle = cachedAccentColor;
       ctx.fillRect(-ORANGE_SIZE / 2, -ORANGE_SIZE / 2, ORANGE_SIZE, ORANGE_SIZE);
 
       ctx.strokeStyle = INK;
       ctx.lineWidth = 1.3;
       ctx.strokeRect(-ORANGE_SIZE / 2, -ORANGE_SIZE / 2, ORANGE_SIZE, ORANGE_SIZE);
 
-      const ex = Math.max(-2.0, Math.min(2.0, lookX));
-      const ey = Math.max(-2.0, Math.min(2.0, lookY));
-      const expression = gameExpressionUntil > Date.now()
+      const expression = (gameExpressionUntil && performance.now() < gameExpressionUntil)
         ? gameExpression
-        : (isDragging ? 'focus' : (isFlying ? 'surprised' : 'normal'));
-      ctx.fillStyle = '#FFFFFF';
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 1.9;
-      ctx.lineCap = 'square';
-      ctx.lineJoin = 'miter';
+        : (isDragging ? 'skeptical' : (isFlying ? 'surprised' : 'neutral'));
+      const maxOff = expression === 'neutral' ? 1.8 : 1.0;
+      const ex = Math.max(-maxOff, Math.min(maxOff, lookX));
+      const ey = Math.max(-maxOff, Math.min(maxOff, lookY));
 
-      if (expression === 'focus') {
-        ctx.fillRect(-5.2 + ex, -1.2 + ey, 3.8, 2.0);
-        ctx.fillRect(1.4 + ex, -1.2 + ey, 3.8, 2.0);
-      } else if (expression === 'surprised') {
-        ctx.fillRect(-5.2 + ex, -3.2 + ey, 2.8, 6.4);
-        ctx.fillRect(1.4 + ex, -3.2 + ey, 2.8, 6.4);
-      } else if (expression === 'squish') {
-        ctx.beginPath();
-        ctx.moveTo(-5.2 + ex, -2.6 + ey);
-        ctx.lineTo(-2.4 + ex, ey);
-        ctx.lineTo(-5.2 + ex, 2.6 + ey);
-        ctx.moveTo(5.2 + ex, -2.6 + ey);
-        ctx.lineTo(2.4 + ex, ey);
-        ctx.lineTo(5.2 + ex, 2.6 + ey);
-        ctx.stroke();
-      } else if (expression === 'proud' || expression === 'happy') {
-        ctx.beginPath();
-        ctx.moveTo(-5.2 + ex, 1.8 + ey);
-        ctx.quadraticCurveTo(-3.3 + ex, -2.0 + ey, -1.4 + ex, 1.8 + ey);
-        ctx.moveTo(1.4 + ex, 1.8 + ey);
-        ctx.quadraticCurveTo(3.3 + ex, -2.0 + ey, 5.2 + ex, 1.8 + ey);
-        ctx.stroke();
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(-ORANGE_SIZE / 2, -ORANGE_SIZE / 2, ORANGE_SIZE, ORANGE_SIZE);
+      ctx.clip();
+      ctx.fillStyle = '#FFFFFF';
+      if (SLING_FIGMA_PATHS) {
+        const paths = SLING_FIGMA_PATHS[expression] || SLING_FIGMA_PATHS.neutral;
+        ctx.translate(ex, ey);
+        ctx.scale(ORANGE_SIZE / 72, ORANGE_SIZE / 72);
+        ctx.translate(-50, -36);
+        for (let i = 0; i < paths.length; i++) ctx.fill(paths[i]);
       } else {
         ctx.fillRect(-5.0 + ex, -3.2 + ey, 2.6, 5.2);
         ctx.fillRect(2.4 + ex, -3.2 + ey, 2.6, 5.2);
       }
+      ctx.restore();
       ctx.restore();
     }
 
@@ -2061,7 +2145,6 @@
             sprite = pair.flashRed;
             crackColor = '#FFFFFF';
           }
-          b.impactTimer--;
         }
 
         ctx.save();
@@ -2111,8 +2194,6 @@
         const fx = impactFX[i];
         const t = fx.frame / fx.maxFrames;
         const alpha = Math.max(0, 1 - t);
-
-        fx.ringR += (fx.ringMaxR - fx.ringR) * 0.32;
 
         ctx.save();
         ctx.translate(fx.x, fx.y);
@@ -2186,28 +2267,12 @@
         }
 
         ctx.restore();
-
-        fx.frame++;
-        if (fx.frame >= fx.maxFrames) {
-          impactFX.splice(i, 1);
-        }
       }
 
       // Festive Confetti Diamonds, Mini 4-Point Stars & Ribbon Bits
       for (let i = debris.length - 1; i >= 0; i--) {
         const d = debris[i];
-        if (hitstopFrames <= 0) {
-          d.vy += 0.16;
-          d.vx *= 0.985;
-          d.x += d.vx;
-          d.y += d.vy;
-          d.rot += d.vrot;
-          d.life -= 0.032;
-        }
-        if (d.life <= 0 || d.y > groundY + 10) {
-          debris.splice(i, 1);
-          continue;
-        }
+        if (d.life <= 0 || d.y > groundY + 10) continue;
 
         ctx.save();
         ctx.translate(d.x, d.y);
@@ -2249,9 +2314,35 @@
       }
     }
 
+    function advanceEffects() {
+      for (let i = 0; i < boxes.length; i++) {
+        if (boxes[i].impactTimer > 0) boxes[i].impactTimer--;
+      }
+      for (let i = impactFX.length - 1; i >= 0; i--) {
+        const fx = impactFX[i];
+        fx.ringR += (fx.ringMaxR - fx.ringR) * 0.32;
+        fx.frame++;
+        if (fx.frame >= fx.maxFrames) {
+          impactFX.splice(i, 1);
+        }
+      }
+      for (let i = debris.length - 1; i >= 0; i--) {
+        const d = debris[i];
+        d.vy += 0.16;
+        d.vx *= 0.985;
+        d.x += d.vx;
+        d.y += d.vy;
+        d.rot += d.vrot;
+        d.life -= 0.032;
+        if (d.life <= 0 || d.y > groundY + 10) {
+          debris.splice(i, 1);
+        }
+      }
+    }
+
     function render() {
       rafId = 0;
-      if (destroyed || !canvasVisible || document.hidden) return;
+      if (destroyed || document.hidden || !isInView) return;
       frameCounter++;
 
       if (width >= 10 && height >= 10) {
@@ -2259,6 +2350,7 @@
           hitstopFrames--;
         } else {
           animTime++;
+          advanceEffects();
           Engine.update(engine, 1000 / 60);
           updateSlingshotBend();
           updateEnvironmentMotion();
@@ -2370,10 +2462,10 @@
 
           if (settleFrames > 16) {
             isFlying = false;
-            if (isTouch) {
+            if (isTouch || offscreen) {
               Composite.remove(world, orangeBody);
               orangeBody = null;
-              isDocked = true;
+              if (isTouch) isDocked = true;
             }
           }
         }
@@ -2382,50 +2474,36 @@
         ctx.restore();
       }
 
-      requestRender();
-    }
-
-    function requestRender() {
-      if (!destroyed && canvasVisible && !document.hidden && !rafId) {
+      if (!destroyed && !document.hidden && isInView) {
         rafId = requestAnimationFrame(render);
       }
     }
 
-    function onDocumentVisibilityChange() {
-      requestRender();
-    }
-
-    if (typeof IntersectionObserver !== 'undefined') {
-      visibilityObserver = new IntersectionObserver((entries) => {
-        canvasVisible = entries.some((entry) => entry.target === canvas && entry.isIntersecting);
-        requestRender();
-      }, { rootMargin: '120px' });
-      visibilityObserver.observe(canvas);
-    } else {
-      canvasVisible = true;
-    }
-    document.addEventListener('visibilitychange', onDocumentVisibilityChange);
-
     activeCleanup = function () {
       destroyed = true;
-      if (rafId) cancelAnimationFrame(rafId);
-      if (visibilityObserver) visibilityObserver.disconnect();
-      document.removeEventListener('visibilitychange', onDocumentVisibilityChange);
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerleave', onPointerLeave);
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointerup', onPointerUp);
+      canvas.removeEventListener('pointercancel', onPointerCancel);
       window.removeEventListener('resize', onWindowResize);
       window.removeEventListener('pageshow', onPageShow);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      document.removeEventListener('orange-theme-changed', refreshAccentColor);
       if (resetBtn) resetBtn.removeEventListener('click', buildWorld);
       if (resizeObserver) resizeObserver.disconnect();
+      if (intersectionObserver) intersectionObserver.disconnect();
       document.body.classList.remove('cursor-in-slingshot');
       World.clear(world, false);
       Engine.clear(engine);
     };
 
     resize(true);
-    requestRender();
+    wakeRender();
   }
 
   function checkAndMount() {
@@ -2452,5 +2530,4 @@
   }
 
   window.addEventListener('pageshow', checkAndMount);
-
 })();
