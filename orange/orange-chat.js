@@ -1,5 +1,23 @@
 window.Orange.chat = window.Orange.chat || {};
 
+let thinkLabelTimer = null;
+let typeStartTimer = null;
+let localReplyTimer = null;
+let inlineChatFocusTimer = null;
+let mobileChatFocusTimer = null;
+let activeQueryId = 0;
+
+function cancelPendingChatTimers() {
+    clearTimeout(thinkLabelTimer);
+    clearTimeout(typeStartTimer);
+    clearTimeout(localReplyTimer);
+    clearInterval(aiTypeInterval);
+    thinkLabelTimer = null;
+    typeStartTimer = null;
+    localReplyTimer = null;
+    aiTypeInterval = null;
+}
+
 function ensureInlineChat() {
     ensureCursorFace();
     if (!cursor) return null;
@@ -11,8 +29,9 @@ function ensureInlineChat() {
         chat = document.createElement('div');
         chat.className = 'orange-inline-chat';
         chat.innerHTML = `
+            <div class="orange-scan-bar" aria-hidden="true"></div>
             <div class="inline-chat-reply" aria-live="polite"></div>
-            <input type="text" class="inline-chat-input" placeholder="ask orange anything... " autocomplete="off" spellcheck="false" />
+            <input type="text" class="inline-chat-input" placeholder="ask me about Sanju or this place..." autocomplete="off" spellcheck="false" />
         `;
         shape.appendChild(chat);
         document.dispatchEvent(new Event('orange-chat-mounted'));
@@ -35,6 +54,8 @@ function openInlineChat() {
         return;
     }
 
+    if (orangeMode !== 'cursor') recallOrange(null);
+    standingEl = null;
     clearTimeout(reactionTimeout);
     hideCursorSpeech();
     activeMsgTarget = null;
@@ -53,56 +74,177 @@ function openInlineChat() {
     const brandTrigger = document.querySelector('.frame-31');
     if (brandTrigger) brandTrigger.classList.add('chat-open');
 
+    impulseCursorScale(1.16, 0.86);
+    Orange.setChatListening?.(true);
+    Orange.wakeLoop?.();
+
     clearTimeout(inlineChatArmTimer);
     inlineChatArmTimer = setTimeout(() => {
         if (!isInlineChatOpen) return;
         dismissOriginX = mouseX;
         dismissOriginY = mouseY;
         isMoveDismissArmed = true;
-    }, 250);
-    inlineChat.input.focus();
+    }, 320);
+    clearTimeout(inlineChatFocusTimer);
+    inlineChatFocusTimer = setTimeout(() => {
+        inlineChatFocusTimer = null;
+        if (isInlineChatOpen) inlineChat.input.focus();
+    }, 40);
 }
 
 function closeInlineChat() {
     if (!isInlineChatOpen) return;
     isInlineChatOpen = false;
     isMoveDismissArmed = false;
+    activeQueryId++;
     clearTimeout(inlineChatArmTimer);
-    clearInterval(aiTypeInterval);
-    aiTypeInterval = null;
+    clearTimeout(inlineChatFocusTimer);
+    inlineChatFocusTimer = null;
+    cancelPendingChatTimers();
+
+    if (Orange.state.isThinking) Orange.setThinking?.(false);
+    Orange.setChatListening?.(false);
+
     const inlineChat = ensureInlineChat();
-    if (inlineChat) inlineChat.input.blur();
+    if (inlineChat) {
+        inlineChat.input.blur();
+        inlineChat.chat.classList.remove('is-thinking', 'is-sending', 'is-streaming', 'reply-settled');
+        inlineChat.reply.classList.remove('is-typing');
+    }
     if (cursor) cursor.classList.remove('cursor-inline-chat');
     magnetTarget = null;
     document.body.classList.remove('orange-inline-chat-open');
     const brandTrigger = document.querySelector('.frame-31');
     if (brandTrigger) brandTrigger.classList.remove('chat-open');
+    impulseCursorScale(0.90, 1.12);
+    Orange.wakeLoop?.();
+}
+
+function getChatBoxContainer(outputEl) {
+    return outputEl ? outputEl.closest('.orange-inline-chat, .orange-ai-box') : null;
+}
+
+function startThinkingUI(outputEl) {
+    cancelPendingChatTimers();
+
+    const box = getChatBoxContainer(outputEl);
+    if (box) {
+        box.classList.remove('is-streaming', 'reply-settled', 'is-sending');
+        void box.offsetWidth;
+        box.classList.add('is-sending', 'is-thinking');
+        setTimeout(() => box.classList.remove('is-sending'), 280);
+    }
+
+    outputEl.classList.remove('is-typing');
+    outputEl.innerHTML = `
+        <span class="orange-think-row">
+            <span class="orange-think-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="orange-think-label">thinking</span>
+        </span>
+    `;
+
+    Orange.setThinking?.(true);
+
+    thinkLabelTimer = setTimeout(() => {
+        const label = outputEl.querySelector('.orange-think-label');
+        if (label && Orange.state.isThinking) {
+            label.textContent = 'pondering...';
+            Orange.impulseRig?.({ rot: 4, bobY: -1.2 });
+        }
+    }, 1700);
+}
+
+function getReactionForActions(actions) {
+    if (!Array.isArray(actions) || !actions.length) return null;
+    for (const action of actions) {
+        if (!action || typeof action !== 'object') continue;
+        if (action.type === 'orange_action' && action.command === 'mood' && action.mood) {
+            return { m: action.mood, skipOverride: true };
+        }
+        if (action.type === 'set_theme') {
+            if (action.preset === 'dark') return { m: 'wink' };
+            if (action.preset === 'winter') return { m: 'excited' };
+            return { m: 'happy' };
+        }
+        if (action.type === 'hide_element') return { m: 'skeptical' };
+        if (action.type === 'show_element') return { m: 'happy' };
+        if (action.type === 'undo' || action.type === 'reset_page') return { m: 'neutral' };
+        if (action.type === 'navigate' || action.type === 'open_external') return { m: 'excited' };
+        if (action.type === 'utility' && action.command === 'copy_email') return { m: 'love' };
+        if (action.type === 'orange_action' && action.command === 'kickflip') return { m: 'excited' };
+    }
+    return null;
 }
 
 document.addEventListener('click', (e) => {
     if (!isInlineChatOpen) return;
     const target = e.target instanceof Element ? e.target : null;
-    if (target && !target.closest('.orange-inline-chat, .frame-31')) closeInlineChat();
+    const input = document.querySelector('.inline-chat-input');
+    const hasDraft = Boolean(input && input.value.trim());
+    if (target && !target.closest('.orange-inline-chat, .frame-31') && !hasDraft && !Orange.state.isThinking) {
+        closeInlineChat();
+    }
 });
 
-function typeAIMessage(text, outputEl) {
-    clearInterval(aiTypeInterval);
+function typeAIMessage(text, outputEl, options = {}) {
+    cancelPendingChatTimers();
+
+    const { actions = [], isError = false } = options;
+    const box = getChatBoxContainer(outputEl);
+
+    if (Orange.state.isThinking) {
+        Orange.setThinking?.(false);
+    }
+
+    if (box) {
+        box.classList.remove('is-thinking', 'reply-settled');
+        box.classList.add('has-reply', 'is-streaming');
+    }
+
     outputEl.textContent = '';
+    outputEl.classList.add('is-typing');
+
     let i = 0;
-    setCursorMood('thinking');
-    aiTypeInterval = setInterval(() => {
-        if (i < text.length) {
-            outputEl.textContent += text.charAt(i);
-            if (outputEl.classList.contains('inline-chat-reply')) {
-                outputEl.scrollTop = outputEl.scrollHeight;
+    const startStreaming = () => {
+        aiTypeInterval = setInterval(() => {
+            if (i < text.length) {
+                const ch = text.charAt(i);
+                outputEl.textContent += ch;
+                if (outputEl.classList.contains('inline-chat-reply')) {
+                    outputEl.scrollTop = outputEl.scrollHeight;
+                }
+                Orange.pulseSpeech?.(ch);
+                i++;
+            } else {
+                clearInterval(aiTypeInterval);
+                aiTypeInterval = null;
+                outputEl.classList.remove('is-typing');
+
+                if (box) {
+                    box.classList.remove('is-streaming');
+                    box.classList.add('reply-settled');
+                    setTimeout(() => box.classList.remove('reply-settled'), 300);
+                }
+
+                const actionMood = getReactionForActions(actions);
+                if (actionMood?.skipOverride) return;
+
+                const finalMood = isError
+                    ? { m: 'sad' }
+                    : (actionMood || Orange.detectMood?.(text) || (text.trim().startsWith(':') ? { m: 'skeptical' } : { m: 'happy' }));
+
+                if (typeof window.setOrangeExpression === 'function') {
+                    window.setOrangeExpression(finalMood.m, 2600);
+                }
+                Orange.impulseRig?.({ sy: 0.12, sx: -0.08 });
             }
-            if (i % 3 === 0) eyeVelX += (Math.random() - 0.5) * 2.2;
-            i++;
-        } else {
-            clearInterval(aiTypeInterval);
-            setCursorMood('happy', 900);
-        }
-    }, 18);
+        }, 17);
+    };
+
+    typeStartTimer = setTimeout(() => {
+        typeStartTimer = null;
+        startStreaming();
+    }, 110);
 }
 
 const actionUndoStack = [];
@@ -148,7 +290,7 @@ const actionElementMap = {
     dormi: () => findProjectCard('dormi.html'),
     esummit: () => findProjectCard('esummit.html'),
     workmate: () => findProjectCard('workmate.html'),
-    projects: () => document.querySelector('.body-content'),
+    projects: () => document.querySelector('.work-section, .body-content'),
     slingshot: () => document.querySelector('.footer-game'),
     footer: () => document.querySelector('.footer'),
     notes: () => document.querySelector('.notes-section, #noteComposer'),
@@ -159,6 +301,8 @@ const actionElementMap = {
 };
 
 function findProjectCard(page) {
+    const directWorkCard = document.querySelector(`.work-card-wrap[href="${page}"]`);
+    if (directWorkCard) return directWorkCard;
     return Array.from(document.querySelectorAll('.project-card'))
         .find((card) => card.querySelector(`a[href="${page}"]`)) || null;
 }
@@ -267,6 +411,7 @@ function setThemeAction(action) {
     }
     if (action.bg) root.style.setProperty('--bg-main', action.bg);
     if (action.text) root.style.setProperty('--text-primary', action.text);
+    document.dispatchEvent(new Event('orange-theme-changed'));
     saveUndo(() => {
         if (previous.theme === null) root.removeAttribute('data-theme');
         else root.setAttribute('data-theme', previous.theme);
@@ -278,6 +423,7 @@ function setThemeAction(action) {
         });
         if (previous.hadMeta) meta.content = previous.meta;
         else meta.remove();
+        document.dispatchEvent(new Event('orange-theme-changed'));
     });
 }
 
@@ -317,6 +463,8 @@ function showActionTarget(target) {
 }
 
 function resetOrangePage() {
+    clearTimeout(window.__orangeNavigateTimer);
+    window.__orangeNavigateTimer = null;
     while (actionUndoStack.length) {
         const undo = actionUndoStack.pop();
         undo();
@@ -334,7 +482,7 @@ function undoOrangeAction() {
 function executeOrangeActions(actions) {
     if (!Array.isArray(actions)) return;
     const allowedPages = new Set(Object.values(actionPageMap));
-    const allowedMoods = new Set(['happy', 'love', 'angry', 'dizzy', 'shades', 'sleep', 'starstruck', 'cool', 'wink']);
+    const allowedMoods = new Set(['neutral', 'happy', 'excited', 'listening', 'thinking', 'wink', 'surprised', 'confused', 'skeptical', 'angry', 'sad', 'love']);
     actions.forEach((action) => {
         if (!action || typeof action !== 'object') return;
         if (action.type === 'set_theme') {
@@ -343,7 +491,9 @@ function executeOrangeActions(actions) {
                 setThemeAction(action);
             }
         } else if (action.type === 'navigate' && allowedPages.has(action.target)) {
-            setTimeout(() => {
+            clearTimeout(window.__orangeNavigateTimer);
+            window.__orangeNavigateTimer = setTimeout(() => {
+                window.__orangeNavigateTimer = null;
                 closeInlineChat();
                 navigateToPage(action.target);
             }, 900);
@@ -365,27 +515,13 @@ function executeOrangeActions(actions) {
                     : actionElementMap[action.target] && actionElementMap[action.target]();
             if (target) target.scrollIntoView({ behavior: 'smooth', block: action.target === 'bottom' ? 'end' : 'start' });
         } else if (action.type === 'orange_action') {
-            if (action.command === 'helium') {
-                const bodyElement = document.body;
-                const rootElement = document.documentElement;
-                const previousMode = window.isHeliumMode;
-                const previousBodyCursor = [bodyElement.style.getPropertyValue('cursor'), bodyElement.style.getPropertyPriority('cursor')];
-                const previousRootCursor = [rootElement.style.getPropertyValue('cursor'), rootElement.style.getPropertyPriority('cursor')];
-                window.isHeliumMode = true;
-                window.heliumX = cursorX || mouseX;
-                window.heliumY = cursorY || mouseY;
-                bodyElement.style.setProperty('cursor', 'crosshair', 'important');
-                rootElement.style.setProperty('cursor', 'crosshair', 'important');
-                if (typeof window.setOrangeExpression === 'function') window.setOrangeExpression('surprised', 0, '!');
-                showCursorSpeech('; helium mode! click to pop me!', 2200, '!');
-                saveUndo(() => {
-                    window.isHeliumMode = previousMode;
-                    if (previousBodyCursor[0]) bodyElement.style.setProperty('cursor', previousBodyCursor[0], previousBodyCursor[1]);
-                    else bodyElement.style.removeProperty('cursor');
-                    if (previousRootCursor[0]) rootElement.style.setProperty('cursor', previousRootCursor[0], previousRootCursor[1]);
-                    else rootElement.style.removeProperty('cursor');
-                    if (typeof window.setOrangeExpression === 'function') window.setOrangeExpression('normal');
-                });
+            if (action.command === 'roam') {
+                const wasRoaming = orangeMode === 'roaming';
+                if (!wasRoaming && enterOrangeRoaming(true)) saveUndo(() => recallOrange(null));
+            } else if (action.command === 'recall') {
+                const wasRoaming = orangeMode === 'roaming';
+                recallOrange('happy', true);
+                if (wasRoaming) saveUndo(() => enterOrangeRoaming(false));
             } else if (action.command === 'kickflip') {
                 document.body.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
             } else if (action.command === 'mood' && allowedMoods.has(action.mood) && typeof window.setOrangeExpression === 'function') {
@@ -535,6 +671,10 @@ function getAIReply(rawQuery) {
         actions.push({ type: 'show_element', target });
         return reply("; Back in view!");
     }
+    if (/\b(roam|roaming)\b/.test(q)) {
+        actions.push({ type: 'orange_action', command: 'roam' });
+        return reply("; Free-range Orange, coming right up!");
+    }
     if (/\b(kickflip|360)\b/.test(q)) {
         actions.push({ type: 'orange_action', command: 'kickflip' });
         return reply("; Watch this tiny pixel stick the landing.");
@@ -557,10 +697,13 @@ function getAIReply(rawQuery) {
         }
     }
     if (/\b(your name|who are you|what are you)\b/.test(q) || q === 'orange') {
-        return reply("; I'm Orange! I'm Sanju's interactive square AI companion.", []);
+        return reply("; I'm Orange—Sanju's tiny studio buddy. I live around here, notice things, and can show you what he makes.", []);
     }
     if (/\b(velo|mobility|scooter)\b/.test(q)) {
         return reply(": Velo is Sanju's smart campus EV mobility app with <15s QR unlock, live dock radar, pause-ride mode, and Blender 3D branding.", []);
+    }
+    if (/\b(dormi|pg|hostel|housing)\b/.test(q)) {
+        return reply(": Dormi is Sanju's verified student PG & hostel finder built for transparent amenities, commute radius, and quick room comparisons.", []);
     }
     if (/\b(workmate|multilingual|workforce)\b/.test(q)) {
         return reply(": WorkMate is a multilingual workforce app with 1-tap regional language switching and visual checklists that cut supervisor calls by 80%.", []);
@@ -571,8 +714,8 @@ function getAIReply(rawQuery) {
     if (/\b(notes|note wall|doodle)\b/.test(q)) {
         return reply("; Taking you to the Notes wall where you can leave a message or drawing!", [{ type: 'navigate', target: 'notes.html' }]);
     }
-    if (/\b(side quest|sidequest|webgl|shader|akatsuki)\b/.test(q)) {
-        return reply("; Taking you to Side Quests—where the WebGL shaders and Three.js experiments live!", [{ type: 'navigate', target: 'sidequest.html' }]);
+    if (/\b(side quest|sidequest|playground|webgl|shader|akatsuki)\b/.test(q)) {
+        return reply("; Taking you to the Playground—where the WebGL shaders and Three.js experiments live!", [{ type: 'navigate', target: 'sidequest.html' }]);
     }
     if (/\b(sanju|his stack|his skills|hire|internship|freelance|contact sanju)\b/.test(q)) {
         return reply("; Sanju Singh is a UI/UX & Product Designer and CSE undergrad ('28) skilled in Figma, Framer, Blender, React, and Three.js. Reach him at isanjukatariya@gmail.com!", []);
@@ -581,7 +724,7 @@ function getAIReply(rawQuery) {
 }
 
 function initOrangeAI() {
-    decorateInteractiveTargets();
+    if (typeof decorateInteractiveTargets === 'function') decorateInteractiveTargets();
     const topBar = document.querySelector('.top-header, .frame-3');
     const brandTrigger = document.querySelector('.frame-31');
     if (!topBar || !brandTrigger || document.querySelector('.orange-ai-wrapper')) return;
@@ -592,19 +735,18 @@ function initOrangeAI() {
     const nameEl = brandTrigger.querySelector('.name');
     if (nameEl) nameEl.textContent = 'Ask Orange';
 
-    
-
     const aiWrapper = document.createElement('div');
     aiWrapper.className = 'orange-ai-wrapper';
     aiWrapper.innerHTML = `
         <div class="orange-ai-box">
+            <div class="orange-scan-bar" aria-hidden="true"></div>
             <div class="ai-header-row">
                 <span>Orange</span>
                 <button class="ai-close-btn" type="button">Esc</button>
             </div>
             <div class="ai-output" aria-live="polite"></div>
             <div class="ai-input-row">
-                <input type="text" class="ai-input" placeholder="Ask about Sanju's work, stack, or experience..." />
+                <input type="text" class="ai-input" placeholder="Ask me about Sanju, his work, or the site..." />
             </div>
         </div>
     `;
@@ -617,7 +759,7 @@ function initOrangeAI() {
     const closeBtn = aiWrapper.querySelector('.ai-close-btn');
 
     function toggleAI(forceOpen) {
-        pauseRedirect();
+        if (typeof pauseRedirect === 'function') pauseRedirect();
         if (isDesktopInlineChat()) {
             const shouldOpen = forceOpen !== undefined ? forceOpen : !isInlineChatOpen;
             aiWrapper.classList.remove('open');
@@ -632,13 +774,24 @@ function initOrangeAI() {
             aiWrapper.classList.add('open');
             brandTrigger.classList.add('chat-open');
             if (!outputEl.textContent) {
-                typeAIMessage("Hey, ask me anything about Sanju's projects, stack, or background.", outputEl);
+                typeAIMessage("Hey—I'm Orange. Want the quick tour, a project story, or something oddly specific?", outputEl);
             }
-            setTimeout(() => inputEl.focus(), 200);
+            clearTimeout(mobileChatFocusTimer);
+            mobileChatFocusTimer = setTimeout(() => {
+                mobileChatFocusTimer = null;
+                if (aiWrapper.classList.contains('open')) inputEl.focus();
+            }, 200);
         } else {
+            activeQueryId++;
+            clearTimeout(mobileChatFocusTimer);
+            mobileChatFocusTimer = null;
+            cancelPendingChatTimers();
             aiWrapper.classList.remove('open');
             brandTrigger.classList.remove('chat-open');
             inputEl.blur();
+            if (Orange.state.isThinking) Orange.setThinking?.(false);
+            aiWrapper.querySelector('.orange-ai-box')?.classList.remove('is-thinking', 'is-sending', 'is-streaming', 'reply-settled');
+            outputEl.classList.remove('is-typing');
         }
     }
     window.Orange.chat.open = () => toggleAI(true);
@@ -646,26 +799,21 @@ function initOrangeAI() {
 
     const chatHistory = [];
 
-    function navigateAfterAIReply(nav, delay, targetOutput) {
-        setTimeout(() => {
-            if (targetOutput.classList.contains('inline-chat-reply')) closeInlineChat();
-            navigateToPage(nav);
-        }, delay);
-    }
-
     async function handleQuery(queryText, targetOutput = outputEl, sourceInput = inputEl) {
-        pauseRedirect();
+        if (typeof pauseRedirect === 'function') pauseRedirect();
         const cleanQuery = queryText.trim();
         if (!cleanQuery) return;
         sourceInput.value = '';
-        const writeReply = (text) => {
-            if (targetOutput.classList.contains('inline-chat-reply') && !isInlineChatOpen) return;
-            typeAIMessage(text, targetOutput);
+
+        const queryId = ++activeQueryId;
+        const isInline = targetOutput.classList.contains('inline-chat-reply');
+        const isStillOpen = () => isInline ? isInlineChatOpen : aiWrapper.classList.contains('open');
+        const writeReply = (text, options = {}) => {
+            if (queryId !== activeQueryId || !isStillOpen()) return;
+            typeAIMessage(text, targetOutput, options);
         };
-        if (typeof window.setOrangeExpression === 'function') {
-            window.setOrangeExpression('thinking');
-        }
-        targetOutput.textContent = '; thinking...';
+
+        startThinkingUI(targetOutput);
 
         try {
             const res = await fetch('/api/chat', {
@@ -684,28 +832,36 @@ function initOrangeAI() {
                     }
                 })
             });
+            if (queryId !== activeQueryId || !isStillOpen()) return;
             if (res.ok) {
                 const data = await res.json();
+                if (queryId !== activeQueryId || !isStillOpen()) return;
                 if (data.text && !data.text.includes('circuits blinked')) {
                     chatHistory.push({ role: 'user', text: cleanQuery });
                     chatHistory.push({ role: 'model', text: data.text });
-                    writeReply(data.text);
                     const actions = Array.isArray(data.actions) && data.actions.length
                         ? data.actions
                         : (data.nav ? [{ type: 'navigate', target: data.nav }] : []);
+                    writeReply(data.text, { actions });
                     executeOrangeActions(actions);
                     return;
                 }
             }
         } catch (err) {}
 
+        if (queryId !== activeQueryId || !isStillOpen()) return;
+
         const localMatch = getAIReply(cleanQuery);
         if (localMatch) {
-            writeReply(localMatch.text);
             const actions = Array.isArray(localMatch.actions) && localMatch.actions.length
                 ? localMatch.actions
                 : (localMatch.nav ? [{ type: 'navigate', target: localMatch.nav }] : []);
-            executeOrangeActions(actions);
+            localReplyTimer = setTimeout(() => {
+                localReplyTimer = null;
+                if (queryId !== activeQueryId || !isStillOpen()) return;
+                writeReply(localMatch.text, { actions });
+                executeOrangeActions(actions);
+            }, 340);
             return;
         }
 
@@ -718,13 +874,15 @@ function initOrangeAI() {
                     messages: [
                         {
                             role: 'system',
-                            content: "Your name is Orange, the witty AI square on UI/UX Designer & Frontend Dev Sanju Singh's portfolio. Answer ANY question the user asks (general knowledge, coding, science, UX, math, anime, or about Sanju) accurately, fast, and concisely in 1-2 sentences (max 320 chars). Start with '; ' or ': '. No markdown bolding (**)."
+                            content: "You are Orange, Sanju Singh's warm, observant studio buddy who lives on his design and frontend portfolio. Speak like a concise witty friend showing a visitor around, never like a customer-support bot. Answer accurately in 1-2 natural sentences (max 320 chars). Start with '; ' or ': '. No markdown bolding (**), emojis, or generic AI-assistant phrasing."
                         },
                         { role: 'user', content: cleanQuery }
                     ]
                 })
             });
+            if (queryId !== activeQueryId || !isStillOpen()) return;
             const aiData = await aiRes.json();
+            if (queryId !== activeQueryId || !isStillOpen()) return;
             let reply = aiData?.choices?.[0]?.message?.content?.trim();
             if (reply) {
                 reply = reply.replace(/\*\*/g, '').replace(/\s+/g, ' ');
@@ -734,7 +892,7 @@ function initOrangeAI() {
             }
         } catch (fallbackErr) {}
 
-        writeReply("; My connection hiccupped—ask me that one more time!");
+        writeReply("; My connection hiccupped—ask me that one more time!", { isError: true });
     }
 
     brandTrigger.addEventListener('click', (e) => {
@@ -772,12 +930,6 @@ window.executeOrangeActions = executeOrangeActions;
 
 document.addEventListener('keydown', (e) => {
     const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
-    if (activeTag === 'input' || activeTag === 'textarea') {
-        eyeVelX += (Math.random() - 0.5) * 4;
-        eyeVelY = 1.8;
-        impulseCursorScale(1.12, 0.9);
-    }
-
     if (e.key === '/' && activeTag !== 'input' && activeTag !== 'textarea') {
         e.preventDefault();
         const brandTrigger = document.querySelector('.frame-31');
@@ -792,76 +944,14 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
-
 (function forceOrangeEmotions() {
-    function getMood(t) {
-        t = (t || '').toLowerCase();
-        if (/\b(masterpiece|genius|goat|insane|mindblown|10\/10|s-tier)\b/.test(t)) return { m: 'starstruck', e: '★' };
-if (/\b(bruh|rip|404|crashed|dead|skull|nah)\b/.test(t)) return { m: 'deadpan', e: '×' };
-if (/\b(boss|swag|smooth|clean|clutch|pro|chad)\b/.test(t)) return { m: 'shades', e: '✦' };
-if (/\b(sus|suspicious|really\?|cap|doubt|hmm)\b/.test(t)) return { m: 'sideeye', e: '👀' };
-if (/\b(haha|lol|lmao|rofl|funny|joke|hehe)\b/.test(t)) return { m: 'giggle', e: '♪' };
-if (/\b(please|pls|plz|beg|pretty please|hire me)\b/.test(t)) return { m: 'pleading', e: '🥺' };
-if (/\b(easy|ez|obviously|of course|naturally)\b/.test(t)) return { m: 'smug', e: '😏' };
-if (/\b(calm|peace|relax|chill|breathe|zen)\b/.test(t)) return { m: 'zen', e: '~' };
-        if (/\b(angry|mad|hate|stupid|ugly|dumb|shut up|wtf)\b/.test(t)) return { m: 'angry', e: '💢' };
-        if (/\b(love|heart|adore|hire|gorgeous|favorite|marry)\b/.test(t)) return { m: 'love', e: '♥' };
-        if (/\b(excited|amazing|awesome|incredible|fire|hype|woah|wow)\b/.test(t)) return { m: 'excited', e: '✦' };
-        if (/\b(cool|3d|blender|webgl|shader|sick|dope|vibe)\b/.test(t)) return { m: 'cool', e: '✦' };
-        if (/\b(secret|easter egg|hack|sneaky|trick|mischievous)\b/.test(t)) return { m: 'mischievous', e: '✦' };
-        if (/\b(shy|blush|cute|thank|thanks|sweet|kind)\b/.test(t)) return { m: 'shy', e: '///' };
-        if (/\b(oops|mistake|embarrassed|awkward|my bad)\b/.test(t)) return { m: 'embarrassed', e: '///' };
-        if (/\b(sad|cry|sorry|miss|heartbroken|depressed)\b/.test(t)) return { m: 'sad', e: '💧' };
-        if (/\b(lonely|alone|nobody|bye|leaving)\b/.test(t)) return { m: 'lonely', e: '💔' };
-        if (/\b(anxious|nervous|stressed|panic|deadline|rushing)\b/.test(t)) return { m: 'anxious', e: '💦' };
-        if (/\b(scared|fear|ghost|spooky|danger|help)\b/.test(t)) return { m: 'scared', e: '!!' };
-        if (/\b(worried|concern|problem|bug|error|broken|fail)\b/.test(t)) return { m: 'worried', e: '..' };
-        if (/\b(annoyed|ugh|stuck|lag|slow|clunky)\b/.test(t)) return { m: 'annoyed', e: '🌀' };
-        if (/\b(bored|boring|meh|whatever|nothing)\b/.test(t)) return { m: 'bored', e: '...' };
-        if (/\b(tired|exhausted|burnout|yawn|long day)\b/.test(t)) return { m: 'tired', e: 'zZ' };
-        if (/\b(sleep|sleepy|night|bed|rest|zzz)\b/.test(t)) return { m: 'sleep', e: 'zZz' };
-        if (/\b(ill|fever|headache|cold|flu)\b/.test(t)) return { m: 'sick', e: '🌡️' };
-        if (/\b(proud|won|built|shipped|accomplished|best)\b/.test(t)) return { m: 'proud', e: '✦' };
-        if (/\b(shocked|omg|no way|unbelievable|wtf|!)\b/.test(t)) return { m: 'shock', e: '!' };
-        if (/\b(confused|huh|idk|what|why|how|\?)\b/.test(t)) return { m: 'confused', e: '?' };
-        if (/\b(hi|hello|hey|happy|good|great|nice|coffee)\b/.test(t)) return { m: 'happy', e: '✦' };
-        return null;
-    }
-
-    // 1. Instantly react as the user types letters into the chat box
     document.addEventListener('input', (e) => {
-        if (e.target.matches('.ai-input, .inline-chat-input, #noteMessage')) {
-            const match = getMood(e.target.value);
+        if (Orange.state.isThinking) return;
+        if (e.target instanceof Element && e.target.matches('.ai-input, .inline-chat-input, #noteMessage')) {
+            const match = Orange.detectMood?.(e.target.value);
             if (match && typeof window.setOrangeExpression === 'function') {
-                window.setOrangeExpression(match.m, 2200, match.e);
+                window.setOrangeExpression(match.m, 1800);
             }
         }
     });
-
-    // 2. Instantly react to whatever Orange replies with
-    const observedChatReplies = new WeakSet();
-    const chatObserver = new MutationObserver((records) => {
-        records.forEach((record) => {
-            const node = record.target.nodeType === 1 ? record.target : record.target.parentElement;
-            const out = node && node.closest('.ai-output, .inline-chat-reply');
-            if (!out || !out.textContent) return;
-            const match = getMood(out.textContent);
-            if (match && typeof window.setOrangeExpression === 'function') {
-                window.setOrangeExpression(match.m, 2800, match.e);
-            }
-        });
-    });
-
-    function observeChatReplies() {
-        document.querySelectorAll('.ai-output, .inline-chat-reply').forEach((out) => {
-            if (observedChatReplies.has(out)) return;
-            observedChatReplies.add(out);
-            chatObserver.observe(out, { childList: true, subtree: true, characterData: true });
-        });
-    }
-
-    setTimeout(() => {
-        observeChatReplies();
-    }, 1500);
-    document.addEventListener('orange-chat-mounted', observeChatReplies);
 })();
