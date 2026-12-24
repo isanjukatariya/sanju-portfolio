@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OrangeFonts: Font Manager | Sanju Singh</title>
+    <meta name="theme-color" content="#DC5C2C">
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..600&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://sanju-portfolio-notes-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="orange/orange.css">
+</head>
+<body>
+    <div class="custom-cursor">
+        <div class="cursor-shape">
+            <span class="cursor-text-content"></span>
+        </div>
+    </div>
+
+    <main class="main-frame">
+        <header class="top-header">
+            <div class="hero-left">
+                <h1 class="hero-title">
+                    <span class="hero-line-1"><span class="my-name">Sanju Singh</span> is a product designer</span><br>who makes UX feel effortless &lt;3
+                </h1>
+
+                <nav class="nav-bar nav-inline" aria-label="Main navigation">
+                    <a href="index.html" class="nav-tab active">Work</a>
+                    <a href="sidequest.html" class="nav-tab">Playground</a>
+                    <a href="notes.html" class="nav-tab">Notes</a>
+                    <a href="about.html" class="nav-tab">About</a>
+                    <div class="frame-31" data-message="; Click or press / to talk to me!">
+                        <div class="orange-square"></div>
+                        <span class="name">Ask Orange</span>
+                    </div>
+                </nav>
+            </div>
+
+            <aside class="exp-right" aria-label="Experience">
+                <div class="exp-col">
+                    <p class="exp-label">Currently</p>
+                    <ul class="exp-list">
+                        <li><strong>looking for internships</strong></li>
+                    </ul>
+                </div>
+
+                <div class="exp-col">
+                    <p class="exp-label">Previously</p>
+                    <ul class="exp-list">
+                        <li>UI/UX Intern @ <strong>ReBuild</strong></li>
+                        <li>Web Intern @ <strong>Assanj</strong></li>
+                    </ul>
+                </div>
+            </aside>
+        </header>
+
+        <section class="case-study case-study--orangefonts">
+            <div class="cs-top">
+                <a href="index.html" class="back-link">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    Back to Work
+                </a>
+                <h1 class="cs-title">OrangeFonts</h1>
+                <p class="cs-subtitle">A Windows font manager for finding free fonts, installing in one click, and clearing out the ones you never use.</p>
+            </div>
+
+            <video
+                autoplay
+                loop
+                muted
+                playsinline
+                preload="auto"
+                onloadeddata="this.muted=true;this.play().catch(()=>{})"
+                aria-label="OrangeFonts Font Manager demo preview"
+                class="of-hero-media"
+            >
+                <source src="images/orangefonts-6s-loop.webm" type="video/webm">
+            </video>
+
+            <div class="cs-metadata">
+                <div class="meta-item">
+                    <span class="meta-label">Role</span>
+                    <span class="meta-value">Design &amp; Code</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Timeline</span>
+                    <span class="meta-value">Winter 2026</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Stack</span>
+                    <span class="meta-value">Tauri, Rust, Figma</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Source</span>
+                    <span class="meta-value">
+                        <a href="https://github.com/isanjukatariya/orangefonts" target="_blank" rel="noopener" style="color: var(--accent); text-decoration: none;">GitHub ↗</a>
+                    </span>
+                </div>
+            </div>
+
+            <div class="cs-section">
+                <span class="cs-label">Context</span>
+                <h2>Managing fonts on Windows gets messy fast.</h2>
+                <p>
+                    Trying a new typeface usually means jumping across sites, downloading zips, unzipping folders, and digging through C:\Windows\Fonts later when you want it gone. After piling up 440+ fonts I barely touched, I built OrangeFonts to handle browsing and cleanup in one app.
+                </p>
+            </div>
+
+            <div class="cs-facts">
+                <div class="cs-fact">
+                    <span class="cs-fact-num">3,031</span>
+                    <span class="cs-fact-label">Free fonts from Google Fonts, Fontshare, and Font Squirrel.</span>
+                </div>
+                <div class="cs-fact">
+                    <span class="cs-fact-num">1 click</span>
+                    <span class="cs-fact-label">Install a full family or expand a row for a single weight.</span>
+                </div>
+                <div class="cs-fact">
+                    <span class="cs-fact-num">30+ days</span>
+                    <span class="cs-fact-label">Unused filter to batch remove or delete old fonts.</span>
+                </div>
+            </div>
+
+            <div class="of-visual-grid">
+                <figure class="cs-visual-item">
+                    <img src="images/orangefonts-discover.png" alt="OrangeFonts Discover view" loading="lazy" class="cs-image of-media">
+                    <figcaption>
+                        <strong>Discover</strong>
+                        <span>Search across three foundries, filter by style, and install full families or individual weights.</span>
+                    </figcaption>
+                </figure>
+
+                <figure class="cs-visual-item">
+                    <img src="images/orangefonts-installed.png" alt="OrangeFonts Installed view" loading="lazy" class="cs-image of-media">
+                    <figcaption>
+                        <strong>Installed</strong>
+                        <span>Filter by recently added, unused, or inactive fonts, then remove or permanently delete in batches.</span>
+                    </figcaption>
+                </figure>
+            </div>
+
+            <div class="cs-section">
+                <span class="cs-label">Notes</span>
+                <h2>Built for my own daily setup.</h2>
+                <p>
+                    I kept the preview text, size slider, and theme toggle pinned to the bottom bar so checking type takes seconds. Built with Tauri and Rust, it stays fast even with hundreds of local OTF and TTF files loaded.
+                </p>
+            </div>
+        </section>
+
+        <div class="explore-more">
+            <h3>More work</h3>
+            <div class="explore-grid">
+                <div class="project-card">
+                    <a href="velo.html" class="image-frame">
+                        <img src="images/velo.png" loading="lazy" decoding="async" alt="Velo App" class="card-image">
+                    </a>
+                    <div class="card-text">
+                        <div class="card-header">
+                            <a href="velo.html" style="text-decoration: none;">
+                                <h3>Velo: Campus Mobility App</h3>
+                            </a>
+                            <span class="date">Fall 2026</span>
+                        </div>
+                        <p>A seed-funded campus EV cycle and scooter rental app with live dock status, QR unlocking, and UPI checkout.</p>
+                    </div>
+                </div>
+
+                <div class="project-card">
+                    <a href="esummit.html" class="image-frame">
+                        <img src="images/esummit.png" loading="lazy" decoding="async" alt="E-Summit 26" class="card-image">
+                    </a>
+                    <div class="card-text">
+                        <div class="card-header">
+                            <a href="esummit.html" style="text-decoration: none;">
+                                <h3>E-Summit '26</h3>
+                            </a>
+                            <span class="date">Fall 2026</span>
+                        </div>
+                        <p>Website and visual identity for iConnect's annual entrepreneurship summit.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer" data-message="; don't be shy, say hello...">
+        <a href="mailto:isanjukatariya@gmail.com" class="footer-link">isanjukatariya@gmail.com</a>
+        <a href="https://www.linkedin.com/in/isanjusingh/" class="footer-link" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://x.com/isanjukatariya" class="footer-link" target="_blank" rel="noopener">X</a>
+    </footer>
+
+    <script defer src="orange/orange-core.js"></script>
+    <script defer src="orange/orange-roam.js"></script>
+    <script defer src="orange/orange-chat.js"></script>
+    <script defer src="script.js"></script>
+</body>
+</html>
