@@ -31,7 +31,7 @@ async function navigateToPage(destination, pushToHistory = true) {
         const parser = new DOMParser();
         const newDoc = parser.parseFromString(htmlText, 'text/html');
 
-                const updateDOM = () => {
+        const updateDOM = () => {
             window.Orange?.beforeNavigate?.();
             document.title = newDoc.title;
             document.body.innerHTML = newDoc.body.innerHTML;
@@ -47,7 +47,6 @@ async function navigateToPage(destination, pushToHistory = true) {
             initChoreographedReveals();
             initInteractivePolish();
         };
-
 
         const transitionWork = navigationTransitionQueue.then(async () => {
             if (!document.startViewTransition) {
@@ -151,11 +150,15 @@ function decorateInteractiveTargets() {
 window.decorateInteractiveTargets = decorateInteractiveTargets;
 
 
-let hasDrawnDoodle = false;
-let doodleStrokeColor = getActiveAccentColor();
-let doodleHistory = [];
+let doodleStrokes = [];
+let doodleActiveColor = '#1A1918';
+let doodleActiveSize = 2;
+let currentDoodleStroke = null;
+let notesResizeBound = false;
 let memoryNotesCache = null;
 let notesFetchPromise = null;
+let lastRenderedNotes = null;
+let lastNotesColCount = null;
 
 function escapeHTML(str) {
     return (str || '').replace(/[&<>"']/g, m => ({
@@ -164,7 +167,7 @@ function escapeHTML(str) {
 }
 
 function fetchCloudNotesSilent() {
-    if (!window.Orange.firebaseUrl) return Promise.resolve(null);
+    if (!window.Orange?.firebaseUrl) return Promise.resolve(null);
     if (notesFetchPromise) return notesFetchPromise;
 
     notesFetchPromise = fetch(`${window.Orange.firebaseUrl.replace(/\/$/, '')}/notes.json`)
@@ -175,7 +178,7 @@ function fetchCloudNotesSilent() {
                 const cloudNotes = Object.values(data)
                     .filter(item => item && typeof item === 'object')
                     .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-                const merged = [...cloudNotes, ...window.Orange.starterNotes];
+                const merged = [...cloudNotes, ...(window.Orange.starterNotes || [])];
                 memoryNotesCache = merged;
                 try {
                     localStorage.setItem('sanju_cloud_notes_v1', JSON.stringify(merged));
@@ -192,38 +195,180 @@ function fetchCloudNotesSilent() {
     return notesFetchPromise;
 }
 
-async function loadAllNotes() {
-    const notesContainer = document.getElementById('notesListContainer');
-    if (!notesContainer) return;
-
-    function renderNotesList(notesArray) {
-        notesContainer.innerHTML = notesArray.map(n => `
-            <article class="note-card">
-                <div class="note-card-body">
-                    ${n.text ? `<p class="note-card-text">${escapeHTML(n.text)}</p>` : ''}
-                    ${n.doodle ? `<img src="${n.doodle}" alt="Visitor doodle" class="note-card-doodle" decoding="async" />` : ''}
-                </div>
-                <span class="note-card-author">${escapeHTML(n.author || 'Anonymous')}</span>
-            </article>
-        `).join('');
+function drawSmoothStroke(context, stroke, width, height, scaleFactor = 1) {
+    const points = stroke.points;
+    if (!points.length) return;
+    context.strokeStyle = stroke.color;
+    context.lineWidth = stroke.size * scaleFactor;
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+    context.beginPath();
+    if (points.length === 1) {
+        const x = points[0].x * width;
+        const y = points[0].y * height;
+        context.moveTo(x, y);
+        context.lineTo(x + 0.01, y + 0.01);
+    } else {
+        context.moveTo(points[0].x * width, points[0].y * height);
+        for (let i = 1; i < points.length - 1; i++) {
+            const middleX = ((points[i].x + points[i + 1].x) / 2) * width;
+            const middleY = ((points[i].y + points[i + 1].y) / 2) * height;
+            context.quadraticCurveTo(points[i].x * width, points[i].y * height, middleX, middleY);
+        }
+        const lastPoint = points[points.length - 1];
+        context.lineTo(lastPoint.x * width, lastPoint.y * height);
     }
+    context.stroke();
+}
 
+function resizeAndRedrawDoodle() {
+    const canvas = document.getElementById('doodleCanvas');
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const pixelRatio = window.devicePixelRatio || 1;
+    canvas.width = Math.round(rect.width * pixelRatio);
+    canvas.height = Math.round(rect.height * pixelRatio);
+    const context = canvas.getContext('2d');
+    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    context.clearRect(0, 0, rect.width, rect.height);
+    doodleStrokes.forEach(stroke => drawSmoothStroke(context, stroke, rect.width, rect.height, 1));
+}
+
+function syncNoteSubmitState() {
+    const message = document.getElementById('noteMessage');
+    const submitButton = document.getElementById('submitNoteBtn');
+    if (!message || !submitButton) return;
+    submitButton.classList.toggle('is-muted', !message.value.trim() && doodleStrokes.length === 0);
+}
+
+function setNoteComposerOpen(isOpen) {
+    const composer = document.getElementById('noteComposer');
+    if (!composer) return;
+    composer.classList.toggle('open', isOpen);
+    composer.classList.toggle('is-open', isOpen);
+    composer.setAttribute('aria-hidden', String(!isOpen));
+    if (!isOpen) return;
+    if (document.getElementById('pane-draw') && !document.getElementById('pane-draw').classList.contains('is-hidden')) {
+        requestAnimationFrame(resizeAndRedrawDoodle);
+    } else {
+        const message = document.getElementById('noteMessage');
+        if (message) {
+            setTimeout(() => {
+                if (composer.classList.contains('is-open')) message.focus();
+            }, 140);
+        }
+    }
+}
+
+function setNoteComposerTab(tab) {
+    const writeSelected = tab === 'write';
+    const tabWrite = document.getElementById('tab-write');
+    const tabDraw = document.getElementById('tab-draw');
+    const paneWrite = document.getElementById('pane-write');
+    const paneDraw = document.getElementById('pane-draw');
+    if (!tabWrite || !tabDraw || !paneWrite || !paneDraw) return;
+    tabWrite.classList.toggle('is-active', writeSelected);
+    tabDraw.classList.toggle('is-active', !writeSelected);
+    tabWrite.setAttribute('aria-selected', String(writeSelected));
+    tabDraw.setAttribute('aria-selected', String(!writeSelected));
+    paneWrite.classList.toggle('is-hidden', !writeSelected);
+    paneDraw.classList.toggle('is-hidden', writeSelected);
+    paneWrite.setAttribute('aria-hidden', String(!writeSelected));
+    paneDraw.setAttribute('aria-hidden', String(writeSelected));
+    if (!writeSelected) {
+        requestAnimationFrame(resizeAndRedrawDoodle);
+    } else {
+        document.getElementById('noteMessage')?.focus();
+    }
+}
+
+function getNotesColumnCount() {
+    if (window.innerWidth <= 620) return 1;
+    if (window.innerWidth <= 900) return 2;
+    return 3;
+}
+
+function renderNotesColumns(notesArray, enterTimestamp = null) {
+    const col1 = document.getElementById('notesCol1');
+    const col2 = document.getElementById('notesCol2');
+    const col3 = document.getElementById('notesCol3');
+    if (!col1 || !col2 || !col3) return;
+
+    const trigger = document.getElementById('openComposerBtn');
+    const cols = [col1, col2, col3];
+    const activeCount = getNotesColumnCount();
+    lastRenderedNotes = notesArray;
+    lastNotesColCount = activeCount;
+
+    cols.forEach(col => {
+        col.innerHTML = '';
+    });
+    if (trigger) col1.appendChild(trigger);
+
+    const hoverTilts = ['-0.45deg', '0.45deg'];
+    const colCardCounts = [0, 0, 0];
+
+    notesArray.forEach((note, index) => {
+        const colIdx = index % activeCount;
+        const tilt = hoverTilts[colCardCounts[colIdx] % hoverTilts.length];
+        colCardCounts[colIdx] += 1;
+
+        const isNew = enterTimestamp !== null && note.timestamp === enterTimestamp;
+        const article = document.createElement('article');
+        article.className = `note-card${isNew ? ' note-card--enter' : ''}`;
+        article.style.setProperty('--hover-tilt', tilt);
+
+        const authorName = escapeHTML(note.author || 'Anonymous');
+        const doodle = note.doodle
+            ? `<div class="note-sketch"><img src="${escapeHTML(note.doodle)}" alt="Sketch by ${authorName}" class="note-card-doodle" decoding="async" /></div>`
+            : '';
+        const text = note.text
+            ? `<p class="note-card-text">${escapeHTML(note.text)}</p>`
+            : '';
+
+        article.innerHTML = `
+            <svg class="paper-grain" aria-hidden="true"><rect width="100%" height="100%" filter="url(#memo-paper-grain)" /></svg>
+            ${doodle}${text}
+            <footer class="note-footer">
+                <span class="note-card-author">${authorName}</span>
+            </footer>
+        `;
+        cols[colIdx].appendChild(article);
+    });
+}
+
+async function loadAllNotes(enterTimestamp = null) {
+    const col1 = document.getElementById('notesCol1');
+    const col2 = document.getElementById('notesCol2');
+    const col3 = document.getElementById('notesCol3');
+    if (!col1 || !col2 || !col3) return;
+
+    const starterNotes = window.Orange?.starterNotes || [];
     const persistedCloud = JSON.parse(localStorage.getItem('sanju_cloud_notes_v1') || 'null');
     const localSaved = JSON.parse(localStorage.getItem('sanju_visitor_notes') || '[]');
-    const instantNotes = memoryNotesCache || persistedCloud || (localSaved.length ? [...localSaved, ...window.Orange.starterNotes] : null);
+    const instantNotes = memoryNotesCache || persistedCloud || (localSaved.length ? [...localSaved, ...starterNotes] : null);
 
     if (instantNotes && instantNotes.length > 0) {
-        renderNotesList(instantNotes);
+        renderNotesColumns(instantNotes, enterTimestamp);
     } else {
-        notesContainer.innerHTML = `
-            <article class="note-card note-skeleton"></article>
-            <article class="note-card note-skeleton"></article>
-        `;
+        const trigger = document.getElementById('openComposerBtn');
+        const cols = [col1, col2, col3];
+        const activeCount = getNotesColumnCount();
+        cols.forEach(col => {
+            col.innerHTML = '';
+        });
+        if (trigger) col1.appendChild(trigger);
+        cols.slice(0, activeCount).forEach(col => {
+            const skel = document.createElement('article');
+            skel.className = 'note-card note-skeleton';
+            col.appendChild(skel);
+        });
     }
 
     const freshNotes = await fetchCloudNotesSilent();
     if (freshNotes) {
-        renderNotesList(freshNotes);
+        renderNotesColumns(freshNotes, enterTimestamp);
     }
 }
 
@@ -232,172 +377,155 @@ function initNotesWall() {
     if (!canvas) return;
     loadAllNotes();
 
-    
+    if (canvas.dataset.bound !== 'true') {
+        canvas.dataset.bound = 'true';
+        canvas.addEventListener('pointerdown', (event) => {
+            const rect = canvas.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            event.preventDefault();
+            canvas.setPointerCapture(event.pointerId);
+            currentDoodleStroke = {
+                color: doodleActiveColor,
+                size: doodleActiveSize,
+                points: [{
+                    x: (event.clientX - rect.left) / rect.width,
+                    y: (event.clientY - rect.top) / rect.height
+                }]
+            };
+            doodleStrokes.push(currentDoodleStroke);
+            syncNoteSubmitState();
+            resizeAndRedrawDoodle();
+        });
 
-    if (canvas.dataset.bound === 'true') return;
-    canvas.dataset.bound = 'true';
+        canvas.addEventListener('pointermove', (event) => {
+            if (!currentDoodleStroke) return;
+            event.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            currentDoodleStroke.points.push({
+                x: Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)),
+                y: Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height))
+            });
+            resizeAndRedrawDoodle();
+        });
 
-    const ctx = canvas.getContext('2d');
-    let isDrawing = false;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-
-    function saveCanvasState() {
-        doodleHistory.push(canvas.toDataURL());
-        if (doodleHistory.length > 15) doodleHistory.shift();
-    }
-
-    function getCanvasPos(e) {
-        const rect = canvas.getBoundingClientRect();
-        const scaleX = canvas.width / rect.width;
-        const scaleY = canvas.height / rect.height;
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        return {
-            x: (clientX - rect.left) * scaleX,
-            y: (clientY - rect.top) * scaleY
+        const finishStroke = () => {
+            currentDoodleStroke = null;
         };
+        canvas.addEventListener('pointerup', finishStroke);
+        canvas.addEventListener('pointercancel', finishStroke);
+        canvas.addEventListener('lostpointercapture', finishStroke);
     }
 
-    canvas.addEventListener('mousedown', (e) => {
-        saveCanvasState();
-        isDrawing = true;
-        hasDrawnDoodle = true;
-        const pos = getCanvasPos(e);
-        ctx.beginPath();
-        ctx.moveTo(pos.x, pos.y);
-    });
-
-    canvas.addEventListener('mousemove', (e) => {
-        if (!isDrawing) return;
-        const pos = getCanvasPos(e);
-        const brushEl = document.getElementById('brushSize');
-        ctx.strokeStyle = doodleStrokeColor;
-        ctx.lineWidth = brushEl ? parseFloat(brushEl.value) : 2;
-        ctx.lineTo(pos.x, pos.y);
-        ctx.stroke();
-    });
-
-    window.addEventListener('mouseup', () => { isDrawing = false; });
-
-    canvas.addEventListener('touchstart', (e) => {
-        e.preventDefault();
-        saveCanvasState();
-        isDrawing = true;
-        hasDrawnDoodle = true;
-        const pos = getCanvasPos(e);
-        ctx.beginPath();
-        ctx.moveTo(pos.x, pos.y);
-    }, { passive: false });
-
-    canvas.addEventListener('touchmove', (e) => {
-        e.preventDefault();
-        if (!isDrawing) return;
-        const pos = getCanvasPos(e);
-        const brushEl = document.getElementById('brushSize');
-        ctx.strokeStyle = doodleStrokeColor;
-        ctx.lineWidth = brushEl ? parseFloat(brushEl.value) : 2;
-        ctx.lineTo(pos.x, pos.y);
-        ctx.stroke();
-    }, { passive: false });
-
-    window.addEventListener('touchend', () => { isDrawing = false; });
+    if (!notesResizeBound) {
+        window.addEventListener('resize', () => {
+            const composer = document.getElementById('noteComposer');
+            const drawPane = document.getElementById('pane-draw');
+            if (composer && composer.classList.contains('is-open') && drawPane && !drawPane.classList.contains('is-hidden')) {
+                resizeAndRedrawDoodle();
+            }
+            if (lastRenderedNotes && getNotesColumnCount() !== lastNotesColCount && document.getElementById('notesGrid')) {
+                renderNotesColumns(lastRenderedNotes);
+            }
+        });
+        notesResizeBound = true;
+    }
 }
 
 document.addEventListener('click', async (e) => {
-    const openBtn = e.target.closest('#openComposerBtn');
-    if (openBtn) {
-        const composer = document.getElementById('noteComposer');
-        if (composer) {
-            const isOpen = composer.classList.toggle('open');
-            openBtn.textContent = isOpen ? '- Click to hide' : '+ New note';
-            
-            if (isOpen) {
-                initNotesWall();
-                showCursorSpeech('; write something cool!', 1600, ';');
-                const msgInput = document.getElementById('noteMessage');
-                if (msgInput) setTimeout(() => msgInput.focus(), 200);
-            } else {
-                showCursorSpeech(': maybe next time!', 1200, ':');
-            }
-        }
+    const target = e.target instanceof Element ? e.target : null;
+    if (!target) return;
+
+    if (target.closest('#openComposerBtn')) {
+        setNoteComposerOpen(true);
+        showCursorSpeech('; write something cool!', 1600, ';');
         return;
     }
 
-    if (e.target.closest('#closeComposer')) {
-        const composer = document.getElementById('noteComposer');
-        const openBtn = document.getElementById('openComposerBtn');
-        if (composer) composer.classList.remove('open');
-        if (openBtn) openBtn.textContent = '+ New note';
+    if (target.closest('#closeComposer')) {
+        setNoteComposerOpen(false);
         return;
     }
-    if (e.target.closest('#toggleDoodleBtn')) {
-        const doodleWrapper = document.getElementById('doodlePadWrapper');
-        const doodleArrow = document.getElementById('doodleArrow');
-        if (doodleWrapper) {
-            const isOpen = doodleWrapper.classList.toggle('open');
-            if (doodleArrow) doodleArrow.textContent = isOpen ? '▾' : '▸';
-            initNotesWall();
-        }
+    const composer = document.getElementById('noteComposer');
+    if (composer && target === composer) {
+        setNoteComposerOpen(false);
         return;
     }
 
-    const swatch = e.target.closest('.color-swatch');
+    if (target.closest('#tab-write')) {
+        setNoteComposerTab('write');
+        return;
+    }
+
+    if (target.closest('#tab-draw')) {
+        setNoteComposerTab('draw');
+        return;
+    }
+
+    const swatch = target.closest('.ink-swatch');
     if (swatch) {
-        document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
-        swatch.classList.add('active');
-        doodleStrokeColor = getComputedStyle(swatch).backgroundColor;
+        doodleActiveColor = swatch.dataset.color;
+        document.querySelectorAll('.ink-swatch').forEach(button => {
+            button.classList.toggle('is-active', button === swatch);
+        });
         return;
     }
 
-    if (e.target.closest('#clearDoodle')) {
-        const canvas = document.getElementById('doodleCanvas');
-        if (canvas) {
-            canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
-            hasDrawnDoodle = false;
-            doodleHistory = [];
-        }
+    const sizeButton = target.closest('[data-size]');
+    if (sizeButton) {
+        doodleActiveSize = parseFloat(sizeButton.dataset.size);
+        document.querySelectorAll('[data-size]').forEach(button => {
+            button.classList.toggle('is-active', button === sizeButton);
+        });
         return;
     }
 
-    if (e.target.closest('#undoDoodle')) {
-        const canvas = document.getElementById('doodleCanvas');
-        if (canvas) {
-            const ctx = canvas.getContext('2d');
-            if (doodleHistory.length === 0) {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                hasDrawnDoodle = false;
-            } else {
-                const lastState = doodleHistory.pop();
-                const img = new Image();
-                img.onload = () => {
-                    ctx.clearRect(0, 0, canvas.width, canvas.height);
-                    ctx.drawImage(img, 0, 0);
-                };
-                img.src = lastState;
-            }
-        }
+    if (target.closest('#clearDoodle')) {
+        doodleStrokes = [];
+        currentDoodleStroke = null;
+        resizeAndRedrawDoodle();
+        syncNoteSubmitState();
         return;
     }
 
-    const link = e.target.closest('a');
+    if (target.closest('#undoDoodle')) {
+        doodleStrokes.pop();
+        currentDoodleStroke = null;
+        resizeAndRedrawDoodle();
+        syncNoteSubmitState();
+        return;
+    }
+
+    const link = target.closest('a');
     if (!link || link.classList.contains('frame-31') || link.hostname !== window.location.hostname || link.target === '_blank' || link.href.includes('#') || link.href.startsWith('mailto:')) return;
     e.preventDefault();
     navigateToPage(link.href);
 });
 
+document.addEventListener('input', (e) => {
+    if (e.target && e.target.id === 'noteMessage') syncNoteSubmitState();
+});
+
 document.addEventListener('submit', async (e) => {
     if (e.target && e.target.id === 'noteForm') {
         e.preventDefault();
+        const form = e.target;
         const textEl = document.getElementById('noteMessage');
         const authorEl = document.getElementById('noteAuthor');
-        const canvas = document.getElementById('doodleCanvas');
         const textVal = textEl ? textEl.value.trim() : '';
         const authorVal = (authorEl && authorEl.value.trim()) ? authorEl.value.trim() : 'Anonymous';
-        const doodleVal = (hasDrawnDoodle && canvas) ? canvas.toDataURL('image/png') : null;
+
+        let doodleVal = null;
+        if (doodleStrokes.length) {
+            const exportCanvas = document.createElement('canvas');
+            exportCanvas.width = 560;
+            exportCanvas.height = 248;
+            const ectx = exportCanvas.getContext('2d');
+            doodleStrokes.forEach(stroke => drawSmoothStroke(ectx, stroke, 560, 248, 1.25));
+            doodleVal = exportCanvas.toDataURL('image/png');
+        }
 
         if (!textVal && !doodleVal) {
-            showCursorSpeech('; write or draw something first!', 1800, ';');
+            syncNoteSubmitState();
             return;
         }
 
@@ -418,47 +546,61 @@ document.addEventListener('submit', async (e) => {
         localSaved.unshift(newEntry);
         localStorage.setItem('sanju_visitor_notes', JSON.stringify(localSaved));
 
-        if (window.Orange.firebaseUrl) {
-            try {
-                await fetch(`${window.Orange.firebaseUrl.replace(/\/$/, '')}/notes.json`, {
+        try {
+            if (window.Orange?.firebaseUrl) {
+                const response = await fetch(`${window.Orange.firebaseUrl.replace(/\/$/, '')}/notes.json`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(newEntry)
                 });
-            } catch (err) {}
+                if (!response.ok) throw new Error(`Firebase post failed with status ${response.status}`);
+            }
+        } catch (error) {
+            const remainingLocalNotes = JSON.parse(localStorage.getItem('sanju_visitor_notes') || '[]')
+                .filter(note => note.timestamp !== newEntry.timestamp);
+            localStorage.setItem('sanju_visitor_notes', JSON.stringify(remainingLocalNotes));
+            memoryNotesCache = null;
+            if (submitBtn) {
+                submitBtn.textContent = 'Post note';
+                submitBtn.disabled = false;
+            }
+            syncNoteSubmitState();
+            showCursorSpeech(': note could not be posted; please try again', 2400, ';');
+            console.error('Unable to post visitor note to Firebase.', error);
+            return;
         }
 
-        e.target.reset();
-        if (canvas) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
-        hasDrawnDoodle = false;
-        doodleHistory = [];
-
-        const doodleWrapper = document.getElementById('doodlePadWrapper');
-        const doodleArrow = document.getElementById('doodleArrow');
-        const composer = document.getElementById('noteComposer');
-        if (doodleWrapper) doodleWrapper.classList.remove('open');
-        if (doodleArrow) doodleArrow.textContent = '▸';
-        if (composer) composer.classList.remove('open');
+        form.reset();
+        doodleStrokes = [];
+        currentDoodleStroke = null;
+        setNoteComposerTab('write');
+        setNoteComposerOpen(false);
+        resizeAndRedrawDoodle();
 
         if (submitBtn) {
-            submitBtn.textContent = 'Post note ↗';
+            submitBtn.textContent = 'Post note';
             submitBtn.disabled = false;
         }
 
-        memoryNotesCache = null;
+        syncNoteSubmitState();
+        const cachedCloudNotes = JSON.parse(localStorage.getItem('sanju_cloud_notes_v1') || 'null');
+        const previousNotes = memoryNotesCache || cachedCloudNotes || [...localSaved.slice(1), ...(window.Orange?.starterNotes || [])];
+        memoryNotesCache = [
+            newEntry,
+            ...previousNotes.filter(note => note.timestamp !== newEntry.timestamp)
+        ];
         showCursorSpeech(': yay! your note is on the wall!', 2400, ';');
-        await loadAllNotes();
+        await loadAllNotes(newEntry.timestamp);
     }
 });
 
 document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-        const composer = document.getElementById('noteComposer');
-        if (composer && composer.classList.contains('open')) {
-            composer.classList.remove('open');
-            const openBtn = document.getElementById('openComposerBtn');
-            if (openBtn) openBtn.textContent = '+ New note';
-        }
+    const composer = document.getElementById('noteComposer');
+    if (!composer || !composer.classList.contains('is-open')) return;
+    if (e.key === 'Escape') setNoteComposerOpen(false);
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('noteForm').requestSubmit();
     }
 });
 
@@ -472,7 +614,7 @@ function initChoreographedReveals() {
     if (revealObserver) revealObserver.disconnect();
 
     const targets = document.querySelectorAll(
-        '.heading h1, .heading h2, .nav-bar, .project-card, .case-study > *, .note-card, .lost-card'
+        '.heading h1, .heading h2, .nav-bar, .project-card, .case-study > *, .lost-card'
     );
 
     revealObserver = new IntersectionObserver((entries) => {
@@ -571,6 +713,3 @@ document.addEventListener('keydown', (e) => {
 });
 
 initInteractivePolish();
-
-
-
